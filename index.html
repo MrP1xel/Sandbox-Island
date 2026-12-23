@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Petite île</title>
+<meta name="claude:search" content="Jeu bac à sable 3D isométrique et relaxant, sans but ni score. Une main géante façonne une île : plages, montagnes, rivières et grottes. On y construit une ville avec des briques, des immeubles à étages, des routes, un port avec bateaux et sous-marins, des trains sur rails avec gares et tunnels, et un aérodrome dont les avions décollent. On peut déclencher un tsunami, un volcan, une météorite ou un séisme. Style mignon et pastel, comme Townscaper.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:#fff8ea;--ink:#33475f;--soft:#eadfc8;--coral:#ef7b67;--sea:#2f8fae}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--sea);color:var(--ink);font:600 15px/1.3 "Baloo 2","Nunito",ui-rounded,"Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0;cursor:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--sea);color:#fff;font-size:20px;transition:opacity .8s;pointer-events:none}.pret #load{opacity:0}
+h1{position:fixed;left:20px;top:12px;margin:0;font-size:34px;line-height:1.05;font-weight:700;color:#fff;text-shadow:0 2px 0 #1f6f8c66;pointer-events:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:14px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+#top{position:fixed;right:14px;top:12px;display:flex;gap:4px;background:var(--paper);border-radius:20px;padding:5px;box-shadow:0 4px 0 #1c607a55}
+#top button{width:44px;height:44px;display:grid;place-items:center}#top svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#top button:not(:disabled):hover{background:var(--soft)}#top [aria-pressed=true]{background:var(--coral)!important;color:#fff}
+.pop{position:fixed;right:14px;top:74px;width:min(320px,calc(100vw - 28px));max-height:calc(100vh - 100px);overflow:auto;background:var(--paper);border-radius:22px;padding:16px 18px;box-shadow:0 5px 0 #1c607a55}
+.pop h2{margin:0 0 8px;font-size:20px;line-height:1.1}.pop label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.pop p{margin:0 0 10px;font-weight:500}.pop dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;font-weight:500}.pop dt{font-weight:700}.pop dd{margin:0}
+#new [data-gen]{display:block;width:100%;text-align:left;padding:9px 12px;margin-top:6px;background:#f6ecd6;min-height:44px}#new [data-gen]:hover{background:var(--soft)}#new small{display:block;font-size:13px;font-weight:500}
+input[type=range]{appearance:none;width:105px;height:28px;background:none;margin:0;cursor:pointer}input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:var(--soft)}input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:var(--soft)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:var(--coral);border:3px solid #fff;box-shadow:0 1px 3px #33475f55}input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--coral);border:3px solid #fff}
+input[type=checkbox]{appearance:none;width:46px;height:28px;border-radius:20px;background:#cfc6b4;position:relative;margin:0;cursor:pointer;transition:background .2s}input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}input[type=checkbox]:checked{background:#5fb59a}input[type=checkbox]:checked::after{transform:translateX(18px)}
+#cutbox{position:fixed;right:14px;top:74px;background:var(--paper);border-radius:20px;padding:6px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 0 #1c607a55}
+#dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(1180px,calc(100vw - 24px));background:var(--paper);border-radius:26px;box-shadow:0 6px 0 #1c607a55;padding:8px 10px}
+#opt{display:flex;align-items:center;gap:6px 18px;min-height:40px;padding:0 6px;flex-wrap:wrap}#opt>div{display:flex;align-items:center;gap:9px}#hint{flex:1 1 220px;font-weight:500;margin:0}
+.dots button{width:28px;height:28px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1px #33475f2e;padding:0}.dots{gap:5px!important;flex-wrap:wrap}.dots [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#rot{background:#f6ecd6;padding:0 14px;min-height:36px}#rot:hover{background:var(--soft)}
+#tray{display:flex;gap:6px;overflow:auto hidden;padding:6px 2px 8px;scrollbar-width:thin;scrollbar-color:#d9c9a8 transparent}
+.tile{flex:0 0 92px;height:94px;background:#f6ecd6;border-radius:18px;padding:5px 3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.08;transition:transform .15s,background .15s}
+.tile img{width:76px;height:58px;object-fit:contain;flex:1}.tile img:not([src]){visibility:hidden}.tile svg{width:46px;height:46px;margin:auto}.tile span{min-height:15px;display:grid;place-items:center;text-align:center}
+.tile:hover{transform:translateY(-3px);background:#fbe9c4}.tile[aria-pressed=true]{background:#ffd9a0;box-shadow:inset 0 0 0 3px var(--coral)}
+.tool{flex:1 0 82px}
+#bas{display:flex;align-items:center;gap:6px;border-top:2px solid var(--soft);padding-top:7px}#tabs{flex:1 1 auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}#tabs button{flex:0 0 auto;min-height:42px;padding:0 9px;font-size:16px}#tabs button:hover,#more:hover{background:#f6ecd6}#tabs [aria-selected=true]{background:var(--ink);color:#fff}
+#find{flex:0 0 118px;width:118px;min-height:38px;border:2px solid var(--soft);border-radius:14px;background:#fff;color:inherit;font:inherit;font-size:16px;padding:0 10px;-webkit-user-select:text;user-select:text}#find::placeholder{color:#6d7a8a}#more{flex:0 0 auto;min-height:42px;padding:0 12px}
+.grand #tray{flex-wrap:wrap;overflow:hidden auto;max-height:42vh}.rien{margin:auto;font-weight:500}
+#acts{position:fixed;left:14px;top:64px;display:grid;gap:4px;background:var(--paper);border-radius:20px;padding:5px;box-shadow:0 4px 0 #1c607a55}#acts button{width:70px;min-height:56px;display:grid;place-items:center;align-content:center;font-size:13px;line-height:1.1}#acts svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}#acts button:hover{background:var(--soft)}#acts [aria-pressed=true]{background:var(--coral);color:#fff}
+.pas{width:36px;height:36px;background:#f6ecd6;font-size:20px;line-height:1}.pas:not(:disabled):hover,.ch:hover{background:var(--soft)}#n-fl{min-width:22px;text-align:center;font-size:18px}.ch{min-height:36px;padding:0 14px;background:#f6ecd6}.ch[aria-pressed=true]{background:var(--ink);color:#fff}
+#unphoto{position:fixed;right:14px;top:12px;min-height:44px;padding:0 16px;background:#fff8eacc}
+.photo #top,.photo #acts,.photo #dock,.photo h1,.photo .pop,.photo #cutbox{display:none}
+@media(max-width:640px){h1{font-size:24px;left:14px;top:72px}#top{left:10px;right:10px;top:8px;justify-content:space-between}#top button{width:42px}.pop,#cutbox{top:68px;right:10px}#dock{bottom:6px;width:calc(100vw - 12px);padding:6px}#hint{display:none}#acts{left:8px;top:104px}#acts button{width:48px;min-height:46px}#acts span{display:none}#find{flex-basis:92px;width:92px}#more{display:none}.tile{height:80px;flex-basis:80px}.tile img{height:46px}#tabs button{padding:0 11px;font-size:15px}}
+@media(max-height:560px){#acts button{min-height:40px}#acts span{display:none}#hint{display:none}.tile{height:74px}.tile img{height:40px}.tile svg{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="load">L’île sort de l’eau…</div>
+<canvas id="c" aria-label="Île en 3D à façonner"></canvas>
+<h1>Petite île</h1>
+<nav id="top" aria-label="Commandes">
+<button id="undo" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-2"/></svg></button>
+<button id="redo" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5M20 11H10a5 5 0 000 10h2"/></svg></button>
+<button id="b-cut" title="Vue en coupe, pour voir dans les grottes (C)" aria-label="Vue en coupe" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 20c1-9 4-12 6-12M15 8c2 0 5 3 6 12zM3 20h18M2 8h20" /><path d="M9 20c0-6 6-6 6 0"/></svg></button>
+<button id="b-amb" title="Heure et sons" aria-label="Heure et sons"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg></button>
+<button id="b-photo" title="Masquer l’interface (H)" aria-label="Masquer l’interface"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+<button id="b-new" title="Nouvelle île" aria-label="Nouvelle île"><svg viewBox="0 0 24 24"><path d="M3 18c4-6 14-6 18 0zM12 14c0-4 0-6 1-8M13 6c-3-3-6-1-7 1M13 6c3-3 6-1 7 2M2 21h20"/></svg></button>
+<button id="b-help" title="Commandes" aria-label="Commandes"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 117 0c0 2.5-3.500 2.500-3.500 5M12 18.500v.1"/></svg></button>
+</nav>
+<div id="cutbox" hidden><label for="cut">Hauteur de coupe</label><input id="cut" type="range" min="9.700" max="36" step="0.100" value="14"></div>
+<section id="amb" class="pop" hidden><h2>Ambiance</h2>
+<label for="hour">Heure<input id="hour" type="range" min="0" max="23.990" step="0.010" value="10.500"></label>
+<label for="cycle">Le temps passe<input id="cycle" type="checkbox"></label><label for="snd">Sons<input id="snd" type="checkbox" checked></label><label for="mus">Boîte à musique<input id="mus" type="checkbox" checked></label></section>
+<section id="new" class="pop" hidden><h2>Nouvelle île</h2><p>L’île actuelle sera remplacée, sans retour possible.</p>
+<button data-gen="bourg">Petit bourg<small>Un village, un train et un aérodrome déjà en marche</small></button><button data-gen="vide">Océan vide<small>Un banc de sable, tout est à faire</small></button><button data-gen="deserte">Île déserte<small>Une montagne, une rivière, une grotte</small></button><button data-gen="atoll">Atoll<small>Un anneau de sable et son lagon</small></button><button data-gen="archipel">Archipel<small>Six îlots à relier</small></button><button data-gen="montagne">Grande montagne<small>Un sommet enneigé au milieu de la mer</small></button></section>
+<section id="help" class="pop" hidden><h2>Commandes</h2><dl><dt>Clic gauche</dt><dd>Façonner, poser, glisser</dd><dt>Clic droit</dt><dd>Tourner la vue</dd><dt>Molette</dt><dd>Zoomer</dd><dt>ZQSD, flèches</dt><dd>Se déplacer (ou clic molette)</dd><dt>A et E</dt><dd>Tourner la vue</dd><dt>R</dt><dd>Tourner l’objet d’un cran</dd><dt>R + souris</dt><dd>Tourner librement la pièce tenue, ou un objet déjà posé avec Déplacer</dd><dt>Poser et glisser</dt><dd>Orienter ce que tu poses</dd><dt>G, V, X</dt><dd>Déplacer, copier, effacer</dd><dt>F</dt><dd>Étages : clic pour ajouter, Maj + clic pour retirer</dd><dt>Page ↑ ↓</dt><dd>Étages ou wagons avant de poser</dd><dt>C</dt><dd>Vue en coupe</dd><dt>H</dt><dd>Masquer l’interface</dd><dt>+ et −</dt><dd>Taille du pinceau</dd><dt>Ctrl+Z, Y</dt><dd>Annuler, rétablir, même une catastrophe</dd><dt>Tactile</dt><dd>Deux doigts pour la vue</dd></dl><p style="margin-top:12px">L’île est gardée automatiquement dans ce navigateur.</p></section>
+<div id="acts" role="toolbar" aria-label="Actions"><button id="grab" aria-pressed="false" title="Déplacer (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span>Déplacer</span></button><button id="copy" aria-pressed="false" title="Copier (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8zM4 16V4h12"/></svg><span>Copier</span></button><button id="floors" aria-pressed="false" title="Étages (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h11V9H4zM4 13h11M4 17h11M19 13V4M16 7l3-3 3 3"/></svg><span>Étages</span></button><button id="erase" aria-pressed="false" title="Effacer (X)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg><span>Effacer</span></button></div>
+<section id="dock" aria-label="Outils">
+<div id="opt"><p id="hint"></p>
+<div id="o-size"><label for="size" id="l-size">Taille</label><input id="size" type="range" min="0.800" max="14" step="0.100" value="6"></div>
+<div id="o-force"><label for="force" id="l-force">Force</label><input id="force" type="range" min="0.100" max="1" step="0.050" value="0.600"></div>
+<div id="o-edge"><label for="edge">Bord net</label><input id="edge" type="range" min="0" max="1" step="0.050" value="0.300"></div>
+<div id="o-steady"><label for="steady">Tracé lissé</label><input id="steady" type="checkbox" checked></div>
+<div id="o-mat"><div id="mats" class="dots" style="display:flex"></div></div><div id="o-col"><div id="cols" class="dots" style="display:flex"></div></div>
+<div id="o-fl"><span id="l-fl">Étages</span><button id="flm" class="pas" aria-label="Moins">−</button><b id="n-fl">1</b><button id="flp" class="pas" aria-label="Plus">+</button></div>
+<div id="o-sens"><button id="sep" class="ch">Ajouter</button><button id="sem" class="ch">Retirer</button></div>
+<div id="o-rep" hidden><label for="rep">Tout réparer après</label><input id="rep" type="checkbox"></div>
+<div id="o-mag"><label for="mag">Aimant</label><input id="mag" type="checkbox" checked></div>
+<div id="o-rot"><button id="rot">Tourner</button></div></div>
+<div id="tray"></div>
+<div id="bas"><div id="tabs"></div><input id="find" type="search" placeholder="Chercher" aria-label="Chercher un élément"><button id="more" aria-expanded="false">Tout voir</button></div>
+</section>
+<button id="unphoto" hidden>Afficher l’interface</button>
+<script src="js/three.js"></script><script src="js/terrain.js"></script><script src="js/builder.js"></script><script src="js/world.js"></script><script src="js/mer.js"></script><script src="js/catalog.js"></script><script src="js/briques.js"></script><script src="js/ville.js"></script><script src="js/transports.js"></script><script src="js/items.js"></script><script src="js/sound.js"></script><script src="js/hand.js"></script><script src="js/islands.js"></script><script src="js/reseau.js"></script><script src="js/cata.js"></script><script src="js/main.js"></script>
+</body></html>
