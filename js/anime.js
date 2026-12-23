@@ -4,7 +4,7 @@
 const satN=(it,t,o={})=>{const s=mkItem({t,x:it.x,y:it.y,z:it.z,r:it.r,c:it.c,...o});s.own=it;pAdd(s);it.sat.push(s);return s};
 // place un satellite dans le repère de son objet
 function satP(it,s,x,y,z,r=0,bz=0,tx=0){const c=Math.cos(it.r),n=Math.sin(it.r);s.x=it.x+x*c+z*n;s.y=it.y+y;s.z=it.z-x*n+z*c;s.r=it.r+r;s.bz=bz;s.tx=tx;s.off=it.off;s.q=it.q;s.ds=s.cache?0:it.ds;writeM(s)}
-function satCree(it){const d=DEF[it.t];it.sat=[];if(d.tend)tendre(it);if(d.sats)for(const[t,o]of d.sats(it))satN(it,t,o);if(d.anim)d.anim(it,U.uT.value,0)}
+function satCree(it){const d=DEF[it.t];it.sat=[];if(d.tend)tendre(it);if(d.masque){it.ds=0;writeM(it)}if(d.sats)for(const[t,o]of d.sats(it))satN(it,t,o);if(d.anim)d.anim(it,U.uT.value,0)}
 function satFin(it,anim){for(const s of it.sat)if(anim&&!s.cache){s.die=true;active.add(s)}else{active.delete(s);pDel(s)}it.sat=null}
 const qLoc=new THREE.Quaternion(),mLoc=new THREE.Matrix4(),vF=new THREE.Vector3(),vH=new THREE.Vector3(),vD=new THREE.Vector3();
 

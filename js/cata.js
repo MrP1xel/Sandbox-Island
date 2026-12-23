@@ -52,7 +52,7 @@ const FAIRE={
     return(dt,t)=>{const u=U.uTs.value;u.z=-1.5*smooth(0,2.2,t)*(1-smooth(3,5,t));u.x=-96+Math.max(0,t-1.2)*v;const fin=smooth(8.5,15,t);u.y=A*smooth(-92,-58,u.x)*(1-fin);sea.material.depthWrite=u.y>.2;Cata.ombre=smooth(0,2,t)*(1-fin)*.55;
       Cata.sec=Math.max(Cata.sec,u.y>1?.12*(1-fin)*smooth(-60,-20,u.x):0);Snd.gronde(Math.min(1,u.y/7)*.9);
       U.uWe.value.x=Math.max(U.uWe.value.x,0);
-      for(const it of items.slice()){if(vu.has(it))continue;const b=u.x-((it.x-MID)*dx+(it.z-MID)*dz);if(b<1.2)continue;vu.add(it);const y=SEA+vagueAt(it.x,it.z),h=y-it.y,d=DEF[it.t];
+      for(const it of items.slice()){if(vu.has(it))continue;const b=u.x-((it.x-MID)*dx+(it.z-MID)*dz);if(b<1.2)continue;vu.add(it);const y=SEA+vagueAt(it.x,it.z),d=DEF[it.t],h=(y-it.y)*(1-derriere(it.x,it.z,dx,dz,y));if(d.digue){it.vq+=2;splash(it.x,y,it.z,8,1.3);continue}
         if(d.float!==undefined||d.swim||d.dive){if(!d.swim&&h>1.5&&Math.random()<.18+f*.3)detruire(it,dx*9,4,dz*9);else{it.vq+=2}continue}
         if(h<.35)continue;splash(it.x,y,it.z,5,1.1);const pr=clamp(h/(1.6+hauteur(it)*.3))*(.42+f*.75)/solide(it);if(Math.random()<pr){if(!(d.fl&&h<hauteur(it)*.35&&Math.random()<.5&&etete(it)))detruire(it,dx*(7+Math.random()*4),2+Math.random()*2,dz*(7+Math.random()*4))}else{it.vq+=4;active.add(it)}}
       // embruns sur le front

@@ -71,7 +71,7 @@ varying vec3 vP;varying vec3 vNo;varying float vAo;uniform sampler2D uH,uP,uL;un
   if(vP.y>${(SEA-1).toFixed(1)}){col=mix(col,grass,1.-stp(.22,pt.a+jit*.2));}
   float sn=stp(26.5,hh+nn.y);col=mix(col,snow,sn);
   col=mix(col,sand,stp(.5,pt.r+jit*.5)*(1.-sn));col=mix(col,path,stp(.5,pt.g+jit*.5));col=mix(col,snow,stp(.5,pt.b+jit*.5));
-  float steep=1.-stp(.66,nn.y+(n2-.5)*.22);float under=1.-smoothstep(${(SEA-1.4).toFixed(1)},${(SEA-.2).toFixed(1)},vP.y);
+  float steep=1.-stp(.66,nn.y+(n2-.5)*.22);steep*=1.-stp(.5,pt.b+jit*.5)*stp(.36,nn.y+(n2-.5)*.2);float under=1.-smoothstep(${(SEA-1.4).toFixed(1)},${(SEA-.2).toFixed(1)},vP.y);
   col=mix(col,rock,max(steep,stp(.76,pt.a+jit*.2)));col=mix(col,mix(rock,cf,stp(.72,nn.y)),cave);
   float ca=abs(sin(q.x*1.1+uT*.7+n2*5.)+sin(q.y*1.3-uT*.6+n*6.));col+=.16*under*(1.-smoothstep(.0,.35,ca))*(1.-uNight*.8);
   float mou=max(1.-smoothstep(${(SEA+.12).toFixed(2)},${(SEA+.5).toFixed(2)},vP.y+(n2-.5)*.3),uWe.y*(1.-smoothstep(uWe.x-1.5,uWe.x,vP.y+(n-.5)*2.)));col*=mix(vec3(1.),vec3(.8,.8,.84),mou*(1.-under));
