@@ -47,7 +47,7 @@ function serialize(){return JSON.stringify({v:2,hr:R3(hourT),cam:[view.tx,view.t
   // ordre vertical : de longues plages identiques, donc très compact
   d:rle(N*N*NY,i=>{const y=i/(N*N)|0,r=i%(N*N);return Math.round(D[di(r%N,y,r/N|0)]*60)+128}),p:rle(N*N*4,i=>PAINT[(i%(N*N))*4+(i/(N*N)|0)]),
   w:rle(N*N*2,i=>{const v=Math.max(0,Math.round(RW[i%(N*N)]*200));return i<N*N?v>>8:v&255}),
-  i:items.map(j=>{const i=j.home?{...j,...j.home,ty:undefined}:j;return i}).map(i=>[i.t,R3(i.hx!==undefined&&i.lp?i.hx:i.x),R3(i.ty??i.y),R3(i.lp?i.hz:i.z),R3(i.r),R3(i.s),i.c,i.st?1:0])})}
+  i:items.map(j=>{const i=j.home?{...j,...j.home,ty:undefined}:j;return i}).map(i=>[i.t,R3(i.hx!==undefined&&i.lp?i.hx:i.x),R3(i.ty??i.y),R3(i.lp?i.hz:i.z),R3(i.r),R3(i.s),i.c,i.st?1:0,...(i.e?[i.e.map(R3)]:[])])})}
 function deserialize(s){const o=JSON.parse(s);if(o.v!==1&&o.v!==2)throw 0;for(const it of[...items])removeItem(it,false);COVER.fill(0);
   // les îles de la première version avaient une grille deux fois plus large : on les affine
   const n=o.v===1?112:N,k=n*n,d=new Uint8Array(k*NY),pa=new Uint8Array(k*4),hi=new Uint8Array(k),w=new Float32Array(k);
@@ -56,5 +56,5 @@ function deserialize(s){const o=JSON.parse(s);if(o.v!==1&&o.v!==2)throw 0;for(co
     const mix=(A,o)=>f===1?A[o+a]:lerp(lerp(A[o+a],A[o+b],u),lerp(A[o+c],A[o+e],u),q);
     for(let y=0;y<NY;y++)D[di(x,y,z)]=(mix(d,k*y)-128)/60;H[g]=topScan(x,z);for(let c=0;c<4;c++)PAINT[g*4+c]=mix(pa,k*c);
     let t=0,m=0;for(const h of[a,b,c,e])if(w[h]>0){t+=w[h];m++}RW[g]=w[a]>0&&f===1?w[a]:f!==1&&m>1?t/m:-1}
-  for(const[t,x,y,z,r,sc,c,st]of o.i)if(ensureDef(t))addItem(mkItem({t,x,y,z,r,s:sc,c,st:!!st}),false);
+  for(const[t,x,y,z,r,sc,c,st,e]of o.i)if(ensureDef(t))addItem(mkItem({t,x,y,z,r,s:sc,c,st:!!st,...(e?{e}:{})}),false);
   hour=hourT=o.hr;[view.tx,view.tz,view.tyaw,view.tpitch,view.tsize]=o.cam;allDirty()}

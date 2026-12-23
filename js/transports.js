@@ -1,21 +1,25 @@
 // Rails, trains, bateaux, avions : les modèles. Avant des véhicules = +x
 const BAL='#b9adb4',RL='#8d90a6';
 // --- voies : 0 droite, 1 virage, 2 aiguillage, 3 croisement (cases de 2 unités)
-const railD=(b,x0=-1,x1=1)=>{const n=Math.round((x1-x0)*2.5);for(let i=0;i<n;i++)b.box(.2,.08,1.24,x0+(i+.5)*(x1-x0)/n,.03,0,i%2?WD:'#9c6c4d',{r:0});for(const z of[-.4,.4])b.box(x1-x0,.1,.09,(x0+x1)/2,.1,z,RL,{r:0})};
+const railD=(b,x0=-1,x1=1,fin)=>{const n=Math.round((x1-x0)*2.5);for(let i=0;i<n;i++)b.box(.2,.08,1.24,x0+(i+.5)*(x1-x0)/n,.03,0,i%2?WD:'#9c6c4d',{r:0});for(const z of[-.4,.4])fin?dalle(b,x1-x0,.1,.09,(x0+x1)/2,.1,z,RL,{g0:.86}):b.box(x1-x0,.1,.09,(x0+x1)/2,.1,z,RL,{r:0})};
 const ball=(b,L=2)=>b.box(L,.32,1.6,0,-.27,0,BAL,{r:0});
 const arcR=(b,r,w,h,y,c,o={})=>{const s=new THREE.Shape();s.absarc(0,0,r+w/2,0,HP,false);s.absarc(0,0,r-w/2,HP,0,true);b.add(new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:10}).rotateX(-HP),1,y,1,c,{ry:Math.PI/2,...o})};
 const railC=b=>{for(let i=0;i<5;i++){const a=(i+.5)/5*HP;b.box(1.24,.08,.2,1-Math.cos(a),.03,1-Math.sin(a),i%2?WD:'#9c6c4d',{ry:-a,r:0})}for(const r of[.6,1.4])arcR(b,r,.09,.1,.1,RL)};
-const voie=[b=>{ball(b);railD(b)},b=>{arcR(b,1,1.6,.32,-.27,BAL);railC(b)},b=>{ball(b);b.box(1.6,.32,.8,0,-.27,.6,BAL,{r:0});railD(b);for(const z of[.62,.86])b.box(1.24,.08,.18,0,.03,z,WD,{r:0});
-  for(const q of[0,-HP])b.at(0,0,0,q,b=>{for(const r of[.6,1.4])arcR(b,r,.09,.1,.1,RL)});b.box(.3,.34,.3,.72,.05,-.78,'#5a5870',{r:.04});b.cyl(.03,.03,.5,.72,.35,-.78,IR,{n:6});b.cyl(.16,.16,.05,.72,.8,-.76,'#ef7b67',{rx:HP,n:12})},b=>{ball(b);b.box(1.6,.32,2,0,-.27,0,BAL,{r:0});railD(b);for(const q of[-.4,.4])b.box(.09,.1,2,q,.1,0,RL,{r:0});for(const z of[-.8,.8])b.box(1.24,.08,.2,0,.03,z,WD,{r:0})}];
+const voie=[b=>{ball(b);railD(b)},b=>{arcR(b,1,1.6,.32,-.27,BAL);railC(b)},b=>{dalle(b,2,.32,1.6,0,-.27,0,BAL,{g0:.86});dalle(b,1.6,.32,.2,0,-.27,.9,BAL,{g0:.86});railD(b,-1,1,1);for(const z of[.62,.86])b.box(1.24,.08,.18,0,.03,z,WD,{r:0});
+  for(const q of[0,-HP])b.at(0,0,0,q,b=>{for(const r of[.6,1.4])arcR(b,r,.09,.1,.1,RL)});b.box(.3,.34,.3,.72,.05,-.78,'#5a5870',{r:.04});b.cyl(.03,.03,.5,.72,.35,-.78,IR,{n:6});b.cyl(.16,.16,.05,.72,.8,-.76,'#ef7b67',{rx:HP,n:12})},b=>{dalle(b,2,.32,1.6,0,-.27,0,BAL,{g0:.86});for(const q of[-1,1])dalle(b,1.6,.32,.2,0,-.27,q*.9,BAL,{g0:.86});railD(b,-1,1,1);for(const q of[-.4,.4])dalle(b,.09,.1,2,q,.1,0,RL,{g0:.86});for(const z of[-.8,.8])b.box(1.24,.08,.2,0,.03,z,WD,{r:0})}];
 const GO='#8b8798',GO2='#d9cfd0',BL='#fff6e2';
-const pass=(b,z)=>{for(let i=0;i<4;i++)b.box(.14,.012,.36,-.6+i*.4,.08,z,BL,{r:0})};
+// dalle subdivisée : elle peut se plier en pente sans se déchirer
+const dalle=(b,w,h,d,x,y,z,c,o={})=>b.add(prim(`dl${w},${h},${d}`,()=>new THREE.BoxGeometry(w,h,d,Math.max(1,Math.round(w*4)),1,Math.max(1,Math.round(d*4)))),x,y+h/2,z,c,{g0:1,...o});
+const coinR=(b,x,z)=>dalle(b,.18,.4,.18,x*.92,-.26,z*.92,GO2);
+const arret=(b,k)=>b.at(0,0,0,-k*HP,b=>{for(let i=0;i<5;i++)b.box(.2,.012,.13,.84,.08,-.62+i*.31,BL,{r:0})});
+const tiret=(b,x,z,r=0)=>b.box(.4,.012,.07,x,.08,z,BL,{r:0,ry:r});
 const route=[b=>{b.box(2,.34,1.7,0,-.26,0,GO,{r:0,g0:1});for(const z of[-.92,.92])b.box(2,.4,.18,0,-.26,z,GO2,{r:0});for(const x of[-.5,.5])b.box(.5,.012,.07,x,.08,0,BL,{r:0})},
   b=>{arcR(b,1,1.7,.34,-.26,GO,{g0:1});arcR(b,1.92,.18,.4,-.26,GO2);arcR(b,.08,.16,.4,-.26,GO2);for(let i=0;i<2;i++){const a=(i+.5)/2*HP;b.box(.07,.012,.42,1-Math.cos(a),.08,1-Math.sin(a),BL,{ry:-a,r:0})}},
-  b=>{b.box(2,.34,2,0,-.26,0,GO,{r:0,g0:1});b.box(2,.4,.18,0,-.26,-.92,GO2,{r:0});for(const x of[-.92,.92])b.box(.18,.4,.18,x,-.26,.92,GO2,{r:0});for(let i=0;i<4;i++)b.box(.18,.012,.3,-.52+i*.35,.08,.78,BL,{r:0})},
-  b=>{b.box(2,.34,2,0,-.26,0,GO,{r:0,g0:1});for(const x of[-.92,.92])for(const z of[-.92,.92])b.box(.18,.4,.18,x,-.26,z,GO2,{r:0})}];
-const terre=['#c9a77f','#b98f6b'],chem=[b=>{b.box(2,.3,1.5,0,-.23,0,terre[0],{r:.02});for(const z of[-.35,.35])b.box(2,.012,.24,0,.07,z,terre[1],{r:0});for(let i=0;i<4;i++)b.blob(.1,-.8+i*.5,.06,i%2?.7:-.7,ST,{d:0})},b=>{arcR(b,1,1.5,.3,-.23,terre[0]);for(const r of[.65,1.35])arcR(b,r,.24,.312,-.23,terre[1])},b=>{b.box(2,.3,1.5,0,-.23,0,terre[0],{r:.02});b.box(1.5,.3,1,0,-.23,.5,terre[0],{r:.02});for(let i=0;i<4;i++)b.blob(.1,-.8+i*.5,.06,-.7,ST,{d:0})},b=>{b.box(2,.3,1.5,0,-.23,0,terre[0],{r:.02});b.box(1.5,.299,2,0,-.23,0,terre[0],{r:.02})}];
+  b=>{dalle(b,2,.34,2,0,-.26,0,GO);dalle(b,2,.4,.18,0,-.26,-.92,GO2);for(const x of[-1,1])coinR(b,x,1);arret(b,1);for(const x of[-.75,0,.75])tiret(b,x,0)},
+  b=>{dalle(b,2,.34,2,0,-.26,0,GO);for(const x of[-1,1])for(const z of[-1,1])coinR(b,x,z);for(let k=0;k<4;k++)arret(b,k)}];
+const terre=['#c9a77f','#b98f6b'],chem=[b=>{b.box(2,.3,1.5,0,-.23,0,terre[0],{r:0});for(const z of[-.35,.35])b.box(2,.012,.24,0,.07,z,terre[1],{r:0});for(let i=0;i<4;i++)b.blob(.1,-.8+i*.5,.06,i%2?.7:-.7,ST,{d:0})},b=>{arcR(b,1,1.5,.3,-.23,terre[0]);for(const r of[.65,1.35])arcR(b,r,.24,.312,-.23,terre[1])},b=>{dalle(b,2,.3,1.5,0,-.23,0,terre[0]);dalle(b,1.5,.3,.25,0,-.23,.875,terre[0]);for(let i=0;i<4;i++)b.blob(.1,-.8+i*.5,.06,-.7,ST,{d:0})},b=>{dalle(b,2,.3,1.5,0,-.23,0,terre[0]);for(const q of[-1,1])dalle(b,1.5,.3,.25,0,-.23,q*.875,terre[0])}];
 voie.push(b=>{b.box(1.7,.32,1.6,.15,-.27,0,BAL,{r:0});railD(b,-.3,1);for(const z of[-.42,.42]){b.box(.16,.62,.16,-.28,.05,z,'#5a5870',{r:0});b.box(.62,.1,.1,-.5,.3,z,'#5a5870',{rz:.75,r:0})}b.box(.2,.3,1.3,-.18,.5,0,'#fffaf2',{r:.03});for(const z of[-.45,0,.45])b.box(.21,.305,.22,-.18,.498,z,'#ef7b67',{r:0});for(const z of[-.3,.3])b.cyl(.13,.13,.12,0,.65,z,'#4f5063',{rz:HP,n:10})});
-const reseau=(k,cat,n,mk,o)=>{for(let i=0;i<mk.length;i++)def(i?k+'_'+i:k,i?null:cat,n,mk[i],{net:o.net,base:i?k:undefined,shape:i,nk:k,box:[-1,1,0,.14,-1,1],flatN:1,...o})};
+const reseau=(k,cat,n,mk,o)=>{for(let i=0;i<mk.length;i++)def(i?k+'_'+i:k,i?null:cat,n,mk[i],{net:o.net,base:i?k:undefined,shape:i,nk:k,box:[-1,1,0,.14,-1,1],flatN:1,pente:1,...o})};
 reseau('rail','trains','Rails',voie,{net:'rail',solid:.12,grade:.3});
 reseau('route','rues','Route',route,{net:'road',solid:.08,grade:.45});
 reseau('chem','rues','Chemin de terre',chem,{net:'road',solid:.07,grade:.5});
@@ -37,8 +41,9 @@ gab('r_ova','trains','Circuit ovale','rail',voie,tourR(8,5));
 gab('t_vir','rues','Virage de route','route',route,[[0,0,3]]);
 gab('t_car','rues','Carrefour','route',route,[[0,0,15]]);
 gab('t_te','rues','Route en T','route',route,[[0,0,7]]);
-DEF._pier={k:'_pier',make:b=>{b.box(2.02,.3,1.9,0,-.5,0,'#d5c9cf',{r:0});b.box(.8,.4,1.9,0,-.9,0,'#c8bbc3',{r:.03});b.box(.62,13,1.2,0,-13.9,0,ST,{r:.03})}};
-DEF._deck={k:'_deck',make:b=>{b.box(2.02,.3,1.9,0,-.5,0,'#d5c9cf',{r:0});b.box(2.02,.16,1.5,0,-.66,0,'#c8bbc3',{r:0})}};
+DEF._pier={k:'_pier',pente:1,make:b=>{b.box(2.02,.3,1.9,0,-.5,0,'#d5c9cf',{r:0});b.box(.8,.4,1.9,0,-.9,0,'#c8bbc3',{r:.03});b.box(.62,13,1.2,0,-13.9,0,ST,{r:.03})}};
+DEF._deckC={k:'_deckC',pente:1,make:b=>{arcR(b,1,1.9,.3,-.5,'#d5c9cf');b.box(.62,13,.62,.3,-13.6,.3,ST,{r:.03})}};
+DEF._deck={k:'_deck',pente:1,make:b=>{b.box(2.02,.3,1.9,0,-.5,0,'#d5c9cf',{r:0});b.box(2.02,.16,1.5,0,-.66,0,'#c8bbc3',{r:0})}};
 
 // ---- TRAINS
 const tr=(k,n,mk,o={})=>def(k,'trains',n,mk,o);

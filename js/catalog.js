@@ -28,7 +28,7 @@ const hull=(b,L,wd,h,c,o={})=>{const s=new THREE.Shape();s.moveTo(-L/2,-wd*.36);
 const body=(b,r,x,y,z,sx,c,o={})=>b.ball(r,x,y,z,c,{sx,sy:.92,d:2,g0:.8,...o});
 const eyes=(b,x,y,z,s=.045)=>{for(const q of[-1,1]){b.ball(s,x,y,q*z,'#4a3f52',{d:1});b.ball(s*.4,x+s*.7,y+s*.4,q*z,WH,{d:0})}};
 
-const DEF={};const CATS=[['blocs','Blocs'],['nature','Nature'],['maisons','Maisons'],['ville','Ville'],['rues','Rues'],['plage','Plage'],['port','Port'],['trains','Trains'],['aero','Aérodrome'],['deco','Déco'],['animaux','Animaux']];
+const DEF={};const CATS=[['blocs','Blocs'],['nature','Nature'],['maisons','Maisons'],['ville','Ville'],['rues','Rues'],['plage','Plage'],['port','Port'],['trains','Trains'],['aero','Aérodrome'],['ski','Ski'],['parc','Parc'],['energie','Énergie'],['deco','Déco'],['animaux','Animaux']];
 const def=(k,cat,n,make,o={})=>{DEF[k]={k,cat,n,make,...o}};
 
 // ---- BLOCS (w,h en demi-blocs,d)

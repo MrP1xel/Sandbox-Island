@@ -105,19 +105,26 @@ function flushTerrain(now=0){if(dirty.size)capAt0=-1;updateCap();
   packDecor()}
 
 // --- matière des objets : couleur par sommet, teinte, lueur nocturne, balancement au vent
-const itemMat=patch(new THREE.MeshLambertMaterial({vertexColors:true}),s=>{
-  s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nattribute vec3 fx;attribute vec3 iTint;uniform float uT;varying float vG;varying float vWy;varying vec3 vTi;`)
+// pente : les pièces de voie s'inclinent d'un bord à l'autre ; neige : ce qui regarde le ciel blanchit sur un sol enneigé
+const PENTE=`attribute vec4 iPente;float penteH(vec2 p){p=clamp(p,-1.,1.);vec4 k=step(-50.,iPente);float n=dot(k,vec4(1.)),c=n>0.?dot(k*iPente,vec4(1.))/n:0.;vec2 a=abs(p);float w=(1.-a.x)*(1.-a.y)+1e-6;
+  vec2 u=p.x>0.?vec2(iPente.x,k.x):vec2(iPente.z,k.z),v=p.y>0.?vec2(iPente.y,k.y):vec2(iPente.w,k.w);float wu=u.y*a.x*(1.-a.y+.01),wv=v.y*a.y*(1.-a.x+.01);return(c*w+u.x*wu+v.x*wv)/(w+wu+wv);}`;
+const faitMat=voie=>patch(new THREE.MeshLambertMaterial({vertexColors:true}),s=>{
+  if(voie)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+PENTE).replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+  {vec2 q=clamp(position.xz,-.95,.95);float h0=penteH(q);objectNormal=normalize(objectNormal-vec3(penteH(q+vec2(.05,0.))-h0,0.,penteH(q+vec2(0.,.05))-h0)*20.*objectNormal.y);}`);
+  s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nattribute vec3 fx;attribute vec3 iTint;uniform float uT;uniform sampler2D uP;varying float vNe;varying float vG;varying float vWy;varying vec3 vTi;`)
   .replace('#include <begin_vertex>',`#include <begin_vertex>
-  vG=fx.y;vTi=mix(vec3(1.),iTint,fx.x);
+  ${voie?'transformed.y+=penteH(position.xz);':''}vNe=0.;vG=fx.y;vTi=mix(vec3(1.),iTint,fx.x);
   #ifdef USE_INSTANCING
   float phs=instanceMatrix[3].x*.35+instanceMatrix[3].z*.27;vec4 wq=instanceMatrix*vec4(transformed,1.);vWy=wq.y;
+  ${voie?'':`float ng=max(texture2D(uP,(instanceMatrix[3].xz*${G}.+.5)/${N}.).b,smoothstep(25.5,27.,instanceMatrix[3].y));vNe=smoothstep(.4,.7,ng)*smoothstep(.45,.8,normal.y)*step(fx.y,.5);`}
   #else
   float phs=0.;vWy=transformed.y;
   #endif
   transformed.x+=fx.z*(sin(uT*1.5+phs+position.y*.5)*.07+sin(uT*3.7+phs*3.+position.z)*.02);transformed.z+=fx.z*cos(uT*1.2+phs+position.y*.4)*.05;`);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vG;varying float vWy;varying vec3 vTi;uniform float uNight,uCut;')
-  .replace('#include <color_fragment>','if(vWy>uCut+.05)discard;\n#include <color_fragment>\ndiffuseColor.rgb*=vTi;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vG;varying float vWy;varying float vNe;varying vec3 vTi;uniform float uNight,uCut;')
+  .replace('#include <color_fragment>','if(vWy>uCut+.05)discard;\n#include <color_fragment>\ndiffuseColor.rgb*=vTi;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,1.),smoothstep(.35,.6,vNe));')
   .replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,mix(diffuseColor.rgb*1.35,vec3(1.,.74,.36)*1.15,uNight*step(.95,vG)*step(vG,1.45)*.85),vG*max(uNight,step(1.5,vG)*.8));\n#include <opaque_fragment>')});
+const itemMat=faitMat(false),voieMat=faitMat(true);
 
 // --- herbes, fleurs, galets, coquillages, algues : une place par case du terrain
 const COVER=new Uint8Array(WS*WS),DEC=[];

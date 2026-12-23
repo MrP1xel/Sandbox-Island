@@ -6,49 +6,104 @@ const nbr=(p,k)=>NET[DEF[p.t].net].get(ckey(p.x+DX[k]*2,p.z+DZ[k]*2));
 const lien=(p,k)=>{if(!(p.c>>k&1))return null;const n=nbr(p,k);return n&&(n.c>>((k+2)%4)&1)?n:null};
 const liens=p=>{let m=0;for(let k=0;k<4;k++)if(lien(p,k))m|=1<<k;return m};
 const nbits=m=>(m&1)+(m>>1&1)+(m>>2&1)+(m>>3&1);
-const bordY=(p,k)=>{const n=lien(p,k);return n?(n.y+p.y)/2:p.y};
+// hauteur des quatre bords d'une case (null : bord fermé), puis surface continue entre ces bords
+const croise=p=>{const o=autreNet(DEF[p.t].net,p.x,p.z);return o&&Math.abs(o.y-p.y)<.4};
+const bords=p=>{const f=croise(p),e=[0,1,2,3].map(k=>{const n=lien(p,k);return n?f?p.y:croise(n)?n.y:(n.y+p.y)/2:null}),o=e.filter(v=>v!==null);if(o.length===1){const k=e.findIndex(v=>v!==null);e[(k+2)%4]=p.y}return e};
+const EPS=.01;
+function solVoie(p,x,z){const e=p.pb||(p.pb=bords(p)),X=clamp(x-p.x,-1,1),Z=clamp(z-p.z,-1,1),a=Math.abs(X),b=Math.abs(Z),u=e[X>0?0:2],v=e[Z>0?1:3];let c=0,n=0;for(const q of e)if(q!==null){c+=q;n++}c=n?c/n:p.y;
+  const w=(1-a)*(1-b)+1e-6,wu=u===null?0:a*(1-b+EPS),wv=v===null?0:b*(1-a+EPS);return(c*w+(wu?u*wu:0)+(wv?v*wv:0))/(w+wu+wv)}
 // c : liens (bits 0-3), forme voulue par la pièce posée (bits 4-7), butoir (bit 8)
 const voulu=p=>p.c>>4&15,butoir=p=>p.c>>8&1;
 const ouvre=p=>{const v=voulu(p),m=liens(p);return v?v&~m:nbits(m)<=1?15&~m:0};
-function netShape(p){if(p.slot<0)return;const d=DEF[p.t],m=liens(p)|voulu(p),n=nbits(m);let s=0,r=Math.round(p.r/HP)*HP;p.bz=0;p.cy=0;
+function netShape(p){if(p.slot<0)return;const d=DEF[p.t],m=liens(p)|voulu(p),n=nbits(m);let s=0,r=Math.round(p.r/HP)*HP;p.bz=0;p.cy=0;p.pb=null;
   if(n===1&&butoir(p)){s=4;r=-[0,1,2,3].find(k=>m>>k&1)*HP}else
-  if(n<=1||m===5||m===10){if(n)r=m&5?0:HP;const a=Math.round(r/HP)&1?3:0,u=bordY(p,a),v=bordY(p,(a+2)%4);p.bz=Math.atan2(u-v,2);p.cy=(u+v)/2-p.y}
+  if(n<=1||m===5||m===10){if(n)r=m&5?0:HP}
   else if(n===2){const k=[0,1,2,3].find(k=>m>>k&1&&m>>((k+1)%4)&1);s=1;r=-k*HP}
   else if(n===3){const q=[0,1,2,3].find(k=>!(m>>k&1));s=2;r=-(q-3)*HP}else s=3;
-  p.r=r;const t=d.nk+(s?'_'+s:'');if(t!==p.t){pDel(p);p.t=t;pAdd(p)}else writeM(p);pilier(p)}
-function pilier(p){const w=p.y-hAt(p.x,p.z)>.75?((cel(p.x)+cel(p.z))&1?'_deck':'_pier'):null;
-  if(p.sub&&p.sub.t!==w){pDel(p.sub);p.sub=null}if(w){if(!p.sub){p.sub=mkItem({t:w,x:p.x,y:p.y,z:p.z,r:p.r});pAdd(p.sub)}Object.assign(p.sub,{r:Math.round(p.r/HP)*HP,y:p.y+p.cy,bz:p.bz});writeM(p.sub)}}
-const autour=p=>{netShape(p);for(let k=0;k<4;k++){const n=nbr(p,k);if(n)netShape(n)}};
+  p.r=r;p.pe=pente4(p,r);const t=d.nk+(s?'_'+s:'');if(t!==p.t){pDel(p);p.t=t;pAdd(p)}else{setTint(p);writeM(p)}pilier(p)}
+// les mêmes bords, vus depuis la pièce tournée et relatifs à sa hauteur : la carte graphique incline la pièce
+const pente4=(p,r)=>{const e=p.pb||(p.pb=bords(p)),n=((Math.round(-r/HP)%4)+4)%4;return[0,1,2,3].map(j=>{const v=e[(j+n)%4];return v===null?-99:v-p.y})};
+function pilier(p){const w=p.y-hAt(p.x,p.z)>.75?(DEF[p.t].shape===1?'_deckC':(cel(p.x)+cel(p.z))&1?'_deck':'_pier'):null;
+  if(p.sub&&p.sub.t!==w){pDel(p.sub);p.sub=null}if(w){if(!p.sub){p.sub=mkItem({t:w,x:p.x,y:p.y,z:p.z,r:p.r});pAdd(p.sub)}Object.assign(p.sub,{r:p.r,y:p.y,pe:p.pe||pente4(p,p.r)});setTint(p.sub);writeM(p.sub)}}
+const autour=(p,seul)=>{netShape(p);for(let k=0;k<4;k++){const n=nbr(p,k);if(n)netShape(n)}const o=!seul&&autreNet(DEF[p.t].net,p.x,p.z);if(o)autour(o,1)};
 const netAdd=p=>{NET[DEF[p.t].net].set(ckey(p.x,p.z),p);autour(p)};
-const netDel=p=>{const M=NET[DEF[p.t].net],k=ckey(p.x,p.z);if(M.get(k)===p)M.delete(k);for(let k=0;k<4;k++){const n=nbr(p,k);if(n)netShape(n)}};
+const netDel=p=>{const M=NET[DEF[p.t].net],k=ckey(p.x,p.z);if(M.get(k)===p)M.delete(k);for(let k=0;k<4;k++){const n=nbr(p,k);if(n)netShape(n)}const o=autreNet(DEF[p.t].net,p.x,p.z);if(o)autour(o,1)};
 const relie=(a,b)=>{for(let k=0;k<4;k++)if(Math.abs(a.x+DX[k]*2-b.x)<.1&&Math.abs(a.z+DZ[k]*2-b.z)<.1){a.c|=1<<k;b.c|=1<<((k+2)%4)}autour(a);autour(b)};
 const autreNet=(net,x,z)=>NET[net==='rail'?'road':'rail'].get(ckey(x,z));
-// pose une case de voie : elle suit le terrain en pente douce, l'aplanit, l'enjambe ou le perce
-function netPlace(t,cx,cz,prev,i=0){const d=DEF[t],x=cx*2+1,z=cz*2+1;if(x<5||z<5||x>WS-5||z>WS-5)return null;
-  let q=NET[d.net].get(cx+','+cz);if(q){if(prev&&prev!==q)relie(prev,q);return q}
-  const h=hAt(x,z),w=waterAt(x,z),o=autreNet(d.net,x,z),lo=w>0?w+.75:0;let g=Math.max(h,lo)+.06,y=g;if(o&&(!prev||Math.abs(o.y-prev.y)<=d.grade+.05))g=y=o.y;
-  if(prev){const e=g-prev.y;y=Math.max(lo,e>1.7?prev.y:prev.y+clamp(e,-d.grade,d.grade))}
-  const tun=h-y>2.9;
-  if(tun){const p=prev||{x,y,z};for(const u of[.5,1])Sculpt.carve({x:lerp(p.x,x,u),y:lerp(p.y,y,u)+.95,z:lerp(p.z,z,u),net:1},1.55,Math.min(p.y,y)-.12)}
-  else if(h-y>-1.1&&w<y)levelRect(x,z,1.15,1.15,0,y,1.25);
-  q=mkItem({t,x,y,z,r:prev?(prev.x!==x?0:HP):Math.round(rot/HP)*HP,c:0});q.tun=tun;if(prev&&prev.tun===undefined)prev.tun=hAt(prev.x,prev.z)-prev.y>2.9;
-  addItem(q,true);if(prev)relie(prev,q);q.off=1.6;q.fall=true;q.delay=i*.035;writeM(q);if(cur)cur.add.push(q);
-  if(prev&&prev.tun!==tun){const e=mkItem({t:'portail',x:(x+prev.x)/2,y:(y+prev.y)/2,z:(z+prev.z)/2,r:prev.x!==x?0:HP});addItem(e,true);e.vq=4;if(cur)cur.add.push(e)}
-  return q}
-const boutLibre=(q,sauf)=>{for(let k=0;k<4;k++){const n=nbr(q,k);if(n&&n!==sauf&&!lien(q,k)&&ouvre(n)>>((k+2)%4)&1&&Math.abs(n.y-q.y)<.7&&DEF[n.t].nk===DEF[q.t].nk)relie(q,n)}};
-// suite de cases vers (tx,tz) : lignes droites et angles francs
-function netVers(a,tx,tz,fin){let n=0;while(n<40){const cx=cel(a.last.x),cz=cel(a.last.z),dx=tx-cx,dz=tz-cz;if(!dx&&!dz)break;if(a.ax===undefined)a.ax=Math.abs(dx)>=Math.abs(dz)?0:1;
-    let al=a.ax?dz:dx,ot=a.ax?dx:dz;if(!al){if(Math.abs(ot)>=2||fin||a.ax2===undefined&&!a.n)a.ax=1-a.ax;else break;[al,ot]=[ot,al]}
-    const nx=cx+(a.ax?0:Math.sign(al)),nz=cz+(a.ax?Math.sign(al):0),ch=a.ch||(a.ch=[a.last]),av=ch[ch.length-2];
-    // revenir en arrière efface le bout qu'on vient de tracer
-    if(av&&cel(av.x)===nx&&cel(av.z)===nz){const k=cur?cur.add.indexOf(a.last):-1;if(k>=0){cur.add.splice(k,1);removeItem(a.last,false)}ch.pop();a.last=av;n++;continue}
-    const q=netPlace(a.t,nx,nz,a.last,n);if(!q)break;ch.push(q);a.last=q;a.n=(a.n||0)+1;n++}return n}
+// --- tracé : un départ, une arrivée, et la voie se plie toute seule entre les deux
+const CN=WS/2,dansV=(x,z)=>x>=2&&z>=2&&x<=CN-3&&z<=CN-3;
+// cases d'un départ à une arrivée, avec un seul virage ; ax=0 commence en x, 1 en z
+function coude(x0,z0,x1,z1,ax){const l=[[x0,z0]];let x=x0,z=z0;for(let p=0;p<2;p++)if((p+ax)%2===0)while(x!==x1)l.push([x+=Math.sign(x1-x),z]);else while(z!==z1)l.push([x,z+=Math.sign(z1-z)]);return l.filter(c=>dansV(c[0],c[1]))}
+const dirDe=(a,b)=>b[0]>a[0]?0:b[1]>a[1]?1:b[0]<a[0]?2:3;
+const batimentSur=(x,z)=>items.some(o=>{const d=DEF[o.t];if(d.net||d.walk||d.swim||d.run||d.fly||d.spray||d.float!==undefined||d.stop||o.t==='portail'||o.t==='passn'||o.t==='viad'||Math.abs(o.x-x)>9||Math.abs(o.z-z)>9)return false;const c=Math.cos(o.r),s=Math.sin(o.r),X=x-o.x,Z=z-o.z,u=X*c-Z*s,v=X*s+Z*c,b=d.bb;return u>b.x0-.7&&u<b.x1+.7&&v>b.z0-.7&&v<b.z1+.7});
+// des deux façons de plier la voie, garde la plus naturelle ; flip prend l'autre
+function meilleur(t,x0,z0,x1,z1,flip){const net=DEF[t].net,M=NET[net];if(x0===x1||z0===z1)return coude(x0,z0,x1,z1,x0===x1?1:0);
+  const note=l=>{let n=0;const a=M.get(l[0].join()),b=M.get(l[l.length-1].join()),d0=dirDe(l[0],l[1]),d1=dirDe(l[l.length-2],l[l.length-1]);
+    if(a){const m=liens(a)|voulu(a);n+=m>>d0&1?6:m>>((d0+2)%4)&1?-3:0}if(b){const m=liens(b)|voulu(b),e=(d1+2)%4;n+=m>>e&1&&!(ouvre(b)>>e&1)?6:m>>d1&1?-3:0}
+    for(let i=1;i<l.length-1;i++){const[x,z]=l[i];if(M.has(x+','+z)&&M.has(l[i+1].join()))n+=3;if(batimentSur(x*2+1,z*2+1))n+=5}return n};
+  const A=coude(x0,z0,x1,z1,0),B=coude(x0,z0,x1,z1,1),a=note(A),b=note(B),pre=Math.abs(x1-x0)>=Math.abs(z1-z0);return(a===b?pre:a<b)!==!!flip?A:B}
+// profil en long : pente douce partout, on creuse les bosses, on enjambe l'eau et on rejoint les voies existantes à leur hauteur
+function profil(t,l){const d=DEF[t],g=d.grade,M=NET[d.net],n=l.length,h=[],lo=[],fx=[];
+  for(const[cx,cz]of l){const x=cx*2+1,z=cz*2+1,w=waterAt(x,z),q=M.get(cx+','+cz);h.push(hAt(x,z)+.06);lo.push(w>0?w+.75:-9);fx.push(q?q.y:null)}
+  const calc=()=>{const y=[];for(let i=0;i<n;i++){let U1=1e9,L1=-1e9,W=-1e9,a=-1e9,b=1e9,p=-1,q=-1;for(let j=0;j<n;j++){const e=g*Math.abs(i-j),v=Math.max(h[j],lo[j]);U1=Math.min(U1,v+e);L1=Math.max(L1,v-e);W=Math.max(W,lo[j]-e);if(fx[j]!==null){a=Math.max(a,fx[j]-e);b=Math.min(b,fx[j]+e);if(j<=i)p=j;if(j>=i&&q<0)q=j}}
+      let v=Math.max(U1*.85+L1*.15,W);if(a>b)v=p<0?fx[q]:q<0||p===q?fx[p]:lerp(fx[p],fx[q],(i-p)/(q-p));else v=clamp(v,a,b);y.push(v)}return y};
+  let y=calc(),re=false;
+  // voie de l'autre réseau : passage à niveau si elle est à peu près à la même hauteur, sinon on passe dessus ou dessous
+  l.forEach(([cx,cz],i)=>{if(fx[i]!==null)return;const o=autreNet(d.net,cx*2+1,cz*2+1);if(o&&Math.abs(o.y-y[i])<2){re=true;for(const j of[i-1,i,i+1])if(j>=0&&j<n&&fx[j]===null)fx[j]=o.y}});
+  return re?calc():y}
+const planVoie=(t,l)=>{const y=profil(t,l),M=NET[DEF[t].net];return l.map(([x,z],i)=>({x,z,y:y[i],q:M.get(x+','+z)||null,tun:hAt(x*2+1,z*2+1)-y[i]>2.9}))};
+// arbres et buissons laissent la place
+function degage(C){for(const o of[...items]){const d=DEF[o.t];if(d.spray&&C.some(c=>Math.abs(o.x-c.x*2-1)<1.35&&Math.abs(o.z-c.z*2-1)<1.35)){removeItem(o);if(cur){const i=cur.add.indexOf(o);i>=0?cur.add.splice(i,1):cur.rem.push(o)}}}}
+function batir(t,P){const net=DEF[t].net,L=[];if(!P.length)return L;degage(P);P.forEach((c,i)=>{let q=NET[net].get(c.x+','+c.z);const p=L[i-1],x=c.x*2+1,z=c.z*2+1;if(!q){
+      if(c.tun){const a=p||{x,y:c.y,z};for(const u of[.5,1])Sculpt.carve({x:lerp(a.x,x,u),y:lerp(a.y,c.y,u)+.95,z:lerp(a.z,z,u),net:1},1.55,Math.min(a.y,c.y)-.12)}
+      q=mkItem({t,x,y:c.y,z,r:p?(p.x!==x?0:HP):Math.round(rot/HP)*HP,c:0});q.tun=c.tun;addItem(q,true);q.off=1.6;q.fall=true;q.delay=i*.022;writeM(q);if(cur)cur.add.push(q)}
+    else if(q.tun===undefined)q.tun=hAt(x,z)-q.y>2.9;
+    if(p&&p!==q){relie(p,q);if(!!p.tun!==!!q.tun&&!items.some(o=>o.t==='portail'&&Math.hypot(o.x-(p.x+x)/2,o.z-(p.z+z)/2)<.3)){const e=mkItem({t:'portail',x:(x+p.x)/2,y:(q.y+p.y)/2,z:(z+p.z)/2,r:p.x!==x?0:HP});addItem(e,true);e.vq=4;if(cur)cur.add.push(e)}}
+    L.push(q)});
+  // les deux bouts se raccordent à ce qui se trouve juste en face
+  if(L.length>1)for(const[a,b]of[[L[0],L[1]],[L[L.length-1],L[L.length-2]]]){const n=NET[net].get(ckey(a.x*2-b.x,a.z*2-b.z));if(n&&!L.includes(n)&&nbits(liens(a))<2&&Math.abs(n.y-a.y)<1)relie(a,n)}
+  else{const a=L[0];if(!liens(a)){boutLibre(a);if(!liens(a)){const v=[0,1,2,3].map(k=>nbr(a,k)).filter(n=>n&&Math.abs(n.y-a.y)<.7);if(v.length===1)relie(a,v[0])}}}
+  talus(L);return L}
+const boutLibre=q=>{for(let k=0;k<4;k++){const n=nbr(q,k);if(n&&!lien(q,k)&&ouvre(n)>>((k+2)%4)&1&&Math.abs(n.y-q.y)<.7&&DEF[n.t].nk===DEF[q.t].nk)relie(q,n)}};
+// le sol épouse la voie : chaque point suit la case la plus proche, pour ne jamais recouvrir la voisine
+function talus(L){const T=new Array(CN*CN);for(const k in NET)for(const p of NET[k].values()){const i=cel(p.x)+CN*cel(p.z);(T[i]||(T[i]=[])).push(p)}const vu=new Uint8Array(N*N),R=2.8;
+  for(const p of L){const[x0,z0,x1,z1]=touch(p.x-R,p.z-R,p.x+R,p.z+R);for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const a=x+N*z;if(vu[a])continue;vu[a]=1;const X=x/G,Z=z/G,cx=cel(X),cz=cel(Z);let b=null,e=1.75;
+      for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const l=cx+i>=0&&cx+i<CN&&T[cx+i+CN*(cz+j)];if(l)for(const q of l){const d=Math.max(Math.abs(X-q.x),Math.abs(Z-q.z))-1,D2=d<=0?0:Math.hypot(Math.max(0,Math.abs(X-q.x)-1),Math.max(0,Math.abs(Z-q.z)-1));if(D2<e||D2===e&&b&&q.y<b.y){e=D2;b=q}}}
+      if(!b||b.tun)continue;const t=solVoie(b,X,Z)-.1,h=H[a],w=RW[a]>0?RW[a]:h<SEA?SEA:-9;if(h-t>3.4||t-h>1.6||w>t-.3)continue;
+      if(e<.13)setH(x,z,t);else{const g=1-e/1.75;setH(x,z,lerp(h,t,g*g*(3-2*g)*.95))}}}
+  for(const p of L)pilier(p)}
 // programme : trace une voie par points (en cases), utile aux îles de départ
-function tracer(t,pts){let last=netPlace(t,pts[0][0],pts[0][1],null);const a={t,last};for(let i=1;i<pts.length&&a.last;i++){a.ax=undefined;netVers(a,pts[i][0],pts[i][1],true)}return a.last}
+function tracer(t,pts){let L=[];for(let i=1;i<pts.length;i++)L=batir(t,planVoie(t,coude(...pts[i-1],...pts[i],0)));return L[L.length-1]}
+
+// --- à la souris : glisser d'un point à l'autre, ou cliquer point après point
+let trc=null; // {t, x, z} : départ de la ligne en cours
+function viseVoie(t){const net=DEF[t].net,ech=trc!==null;let b=null,e=aimant?1.5:1;for(const q of NET[net].values()){const p=atY(q.y),c=Math.hypot(p.x-q.x,p.z-q.z),k=aimant&&ech&&ouvre(q)?c-.9:c;if(k<e&&!(ech&&trc.x===cel(q.x)&&trc.z===cel(q.z)&&c>1)){e=k;b=q}}if(b)return{x:cel(b.x),z:cel(b.z),q:b};
+  if(aimant&&!ech){let g=null,f=1.9;for(const q of NET[net].values()){const o=ouvre(q);if(!o)continue;const p=atY(q.y);if(Math.hypot(p.x-q.x,p.z-q.z)>5)continue;for(let k=0;k<4;k++)if(o>>k&1){const x=cel(q.x)+DX[k],z=cel(q.z)+DZ[k],c=Math.hypot(p.x-x*2-1,p.z-z*2-1);if(c<f&&dansV(x,z)&&!NET[net].has(x+','+z)){f=c;g={x,z,mag:q}}}}if(g)return g}
+  const h=cast();return{x:clamp(cel(h.x),2,CN-3),z:clamp(cel(h.z),2,CN-3)}}
+const flipV=()=>!!(Math.round(rot/HP)&1);
+let plc='',plP=null;
+function planCourant(){const v=viseVoie(trc.t),k=[trc.x,trc.z,v.x,v.z,flipV(),items.length].join();if(k!==plc){plc=k;plP=planVoie(trc.t,meilleur(trc.t,trc.x,trc.z,v.x,v.z,flipV()))}return plP}
+function finTrace(){trc=null;plc='';$('#o-fin').hidden=true}
+function debutVoie(t){if(trc&&trc.t===t)return{k:'net',suite:1};const v=viseVoie(t);trc={t,x:v.x,z:v.z};return{k:'net'}}
+function finVoie(a){if(!trc)return;const t=trc.t,P=planCourant(),e=P[P.length-1],seul=P.length<2,glisse=!a.suite&&!seul;if(!e){finTrace();return}
+  if(seul&&a.suite){finTrace();Snd.ui();return}
+  const L=batir(t,P);Hand.open=1;Snd.block(e.y);
+  // un glissé termine la ligne ; un clic la laisse ouverte pour continuer
+  if(glisse||a.suite&&P.length>1&&e.q)finTrace();else{trc={t,x:e.x,z:e.z};plc='';$('#o-fin').hidden=false}return L}
+
+// aperçu en transparence, commun aux voies et aux lignes tendues
+const APN=400,apG=new THREE.BoxGeometry(1,1,1),apM=new THREE.InstancedMesh(apG,new THREE.MeshBasicMaterial({transparent:true,opacity:.55,depthTest:false,depthWrite:false}),APN);apM.frustumCulled=false;apM.count=0;apM.renderOrder=8;apM.setColorAt(0,new THREE.Color());scene.add(apM);
+const apB=new THREE.Matrix4(),apQ=new THREE.Quaternion(),apE=new THREE.Euler(),apP=new THREE.Vector3(),apS=new THREE.Vector3(),apC=new THREE.Color();let apN=0;
+function boite(x,y,z,sx,sy,sz,c,ry=0,rz=0){if(apN>=APN)return;apB.compose(apP.set(x,y,z),apQ.setFromEuler(apE.set(0,ry,rz,'YXZ')),apS.set(sx,sy,sz));apM.setMatrixAt(apN,apB);apM.setColorAt(apN++,apC.set(c))}
+function finApercu(){apM.count=apN;apM.visible=apN>0;if(apN){apM.instanceMatrix.needsUpdate=true;apM.instanceColor.needsUpdate=true}apN=0}
+function apercuVoie(){const P=planCourant(),L=P.length,net=DEF[trc.t].net;let v=0,x=0,po=0,tu=0;P.forEach((c,i)=>{const a=P[i-1],b=P[i+1],eau=waterAt(c.x*2+1,c.z*2+1)>0,mur=!c.q&&batimentSur(c.x*2+1,c.z*2+1);if(a&&b&&a.x!==b.x&&a.z!==b.z)v++;const cr=c.q&&L>1||autreNet(net,c.x*2+1,c.z*2+1);if(cr)x++;if(c.tun)tu++;else if(c.y-hAt(c.x*2+1,c.z*2+1)>1.6)po++;
+    boite(c.x*2+1,c.y+.25,c.z*2+1,cr?1.9:1.5,.16,cr?1.9:1.5,mur?'#ff8f7d':cr?'#6fe39a':c.tun?'#c9a7ee':eau?'#9fe3ff':'#ffffff')});
+  const s=(n,m,p)=>n?`, ${n} ${n>1?p||m+'s':m}`:'';if(L>1)$('#hint').textContent=`${L} cases${s(v,'virage')}${s(x,'croisement')}${s(po,'case de pont','cases de pont')}${s(tu,'case de tunnel','cases de tunnel')}. ${v?'R plie dans l’autre sens. ':''}${act?'Relâche pour construire.':'Clique pour construire, clic droit pour finir.'}`;
+  else if(!act)$('#hint').textContent='Avance la souris et clique : la voie te suit. Clic droit ou Échap pour finir.'}
 
 // --- circulation sur une voie
 const segL=s=>(s.a+2)%4===s.b?2:HP;
-const segP=(s,u,o)=>{const t=u/segL(s),p=s.p,ax=DX[s.a],az=DZ[s.a],bx=DX[s.b],bz=DZ[s.b];if((s.a+2)%4===s.b){o.x=p.x+lerp(ax,bx,t);o.z=p.z+lerp(az,bz,t)}else{const c=Math.cos(t*HP),i=Math.sin(t*HP);o.x=p.x+ax+bx-bx*c-ax*i;o.z=p.z+az+bz-bz*c-az*i}o.y=lerp(bordY(p,s.a),bordY(p,s.b),t);return o};
+const segP=(s,u,o)=>{const t=u/segL(s),p=s.p,ax=DX[s.a],az=DZ[s.a],bx=DX[s.b],bz=DZ[s.b];if((s.a+2)%4===s.b){o.x=p.x+lerp(ax,bx,t);o.z=p.z+lerp(az,bz,t)}else{const c=Math.cos(t*HP),i=Math.sin(t*HP);o.x=p.x+ax+bx-bx*c-ax*i;o.z=p.z+az+bz-bz*c-az*i}o.y=solVoie(p,o.x,o.z);return o};
 const totL=r=>r.s.reduce((a,s)=>a+segL(s),0);
 function surVoie(r,d,o){if(d<0){const s=r.s[0];segP(s,0,o);o.x-=DX[s.a]*d;o.z-=DZ[s.a]*d;return o}for(let i=0;i<r.s.length;i++){const l=segL(r.s[i]);if(d<=l||i===r.s.length-1)return segP(r.s[i],clamp(d,0,l),o);d-=l}return o}
 function suite(s){const n=lien(s.p,s.b);if(!n)return null;const a=(s.b+2)%4,m=liens(n)&~(1<<a),op=[0,1,2,3].filter(k=>m>>k&1);if(!op.length){const v=voulu(n)&~(1<<a),k=v>>s.b&1?s.b:[0,1,2,3].find(k=>v>>k&1);return{p:n,a,b:k===undefined?s.b:k,fin:1}}return{p:n,a,b:op.includes(s.b)&&Math.random()<.62?s.b:op[Math.random()*op.length|0]}}
@@ -158,19 +213,6 @@ function aimPiste(t,r,x,z){const d=DEF[t];let best=null,bd=1e9,ny=null,nd=15;
       best={x:X,y:o.y,z:Z,r:t==='seuil'&&suit?Math.atan2(uz,-ux):q,mag:o,axe:suit?ax:undefined}}}
   if(best)return best;if(ny===null)return null;const p=atY(ny);return{x:Math.round(p.x),y:ny,z:Math.round(p.z),r}}
 const libre=(net,cx,cz)=>!NET[net].has(cx+','+cz);
-// bout de voie ouvert le plus proche : on propose la case qui le prolonge
-function aimVoie(t,r){const d=DEF[t];let best=null,bd=3;for(const q of NET[d.net].values()){if(DEF[q.t].nk!==d.nk)continue;const m=liens(q),o=ouvre(q);if(!o)continue;const p=atY(q.y);if(Math.hypot(p.x-q.x,p.z-q.z)>5.2)continue;
-    if(!libre(d.net,cel(p.x),cel(p.z)))return null;
-    for(let k=0;k<4;k++){if(!(o>>k&1))continue;const x=q.x+DX[k]*2,z=q.z+DZ[k]*2,c=Math.hypot(p.x-x,p.z-z)-(m>>((k+2)%4)&1?.5:0);if(c<bd&&libre(d.net,cel(x),cel(z))&&x>5&&z>5&&x<WS-5&&z<WS-5){bd=c;best={x,z,y:q.y+clamp(Math.max(hAt(x,z),waterAt(x,z)>0?waterAt(x,z)+.75:0)+.06-q.y,-d.grade,d.grade),r:k&1?HP:0,st:false,mag:q}}}}return best}
-// pendant le tracé, le bout d'une autre voie attire la ligne pour la refermer
-function cibleVoie(a){if(!aimant)return null;const d=DEF[a.t],ch=a.ch||[a.last];let best=null,bd=3.3;for(const q of NET[d.net].values()){if(DEF[q.t].nk!==d.nk||!ouvre(q)&&q!==a.vise||ch.includes(q)&&!(q===ch[0]&&ch.length>5)||Math.abs(q.y-a.last.y)>3)continue;const p=atY(q.y),c=Math.hypot(p.x-q.x,p.z-q.z);if(c<bd){bd=c;best=q}}return best}
-// au relâchement, un bout libre à une case près (même en diagonale) se raccorde
-function voisinOuvert(a){if(!aimant||!a.last||!a.n||nbits(liens(a.last))>1)return null;const d=DEF[a.t],l=a.last,ch=a.ch||[];let best=null,bd=2.1;for(const q of NET[d.net].values()){if(q===l||DEF[q.t].nk!==d.nk||!ouvre(q)||ch.includes(q)&&!(q===ch[0]&&ch.length>5)||Math.abs(q.y-l.y)>2)continue;const c=(Math.abs(q.x-l.x)+Math.abs(q.z-l.z))/2;if(c<bd){bd=c;best=q}}return best}
-// rejoint une pièce par son ouverture, pas par le côté
-function versBout(a,q){if(a.last===q)return 0;const v=voulu(q)&ouvre(q);let n=0;if(v){let k=-1,e=1e9;for(let i=0;i<4;i++)if(v>>i&1){const c=Math.hypot(q.x+DX[i]*2-a.last.x,q.z+DZ[i]*2-a.last.z);if(c<e){e=c;k=i}}const x=cel(q.x)+DX[k],z=cel(q.z)+DZ[k];if(libre(DEF[a.t].net,x,z))n+=netVers(a,x,z,true)}return n+netVers(a,cel(q.x),cel(q.z),true)}
-// raccord en pente douce quand les deux bouts n'ont pas la même hauteur
-function raccorde(a){const ch=a.ch,g=DEF[a.t].grade;if(!ch||ch.length<2)return;for(let i=ch.length-2;i>=0;i--){const p=ch[i],n=ch[i+1],y=clamp(p.y,n.y-g,n.y+g);if(!cur.add.includes(p)||Math.abs(y-p.y)<.01)continue;const w=waterAt(p.x,p.z);if(w>0&&y<w+.6)continue;
-    if(p.tun)Sculpt.carve({x:p.x,y:y+.95,z:p.z,net:1},1.55,y-.12);else if(hAt(p.x,p.z)-y>-1.1)levelRect(p.x,p.z,1.15,1.15,0,y,1.25);p.y=y;autour(p)}}
 // gare ou quai : se range contre la voie, à sa hauteur
 function aimQuai(t,x,z){const d=DEF[t],b=d.bb;let best=null,bd=4.5;for(const q of NET.rail.values()){const m=liens(q);if(m!==5&&m!==10&&nbits(m|voulu(q))>1)continue;const p=atY(q.y),dx=p.x-q.x,dz=p.z-q.z,ax=m?m===5||m===1||m===4:Math.abs(Math.cos(q.r))>.7,al=ax?dx:dz,la=ax?dz:dx;if(Math.abs(al)>1.05||Math.abs(la)>=bd)continue;bd=Math.abs(la);const s=la<0?-1:1,o=1.02-b.z0;let X,Z,r;
     // le côté quai (-z) regarde toujours les rails
@@ -189,13 +231,13 @@ function aimGab(d,h){const g=d.gab,K=DEF[d.voie],net=K.net,nR=((-Math.round(rot/
     if(best){const op=[],vu=new Set(),opp=(best.k+2)%4;for(const[x,z,k]of bouts(g)){const n=(opp-k+4)%4,[u,v]=tourneC(x,z,n),C=casesGab(g,n,best.x-u,best.z-v),id=C.map(c=>c.x+'/'+c.z+'/'+c.m).sort().join();if(vu.has(id)||!C.every(c=>dansL(c)&&libre(net,c.x,c.z)))continue;vu.add(id);op.push([n,C])}
       if(op.length){const[n,C]=op[((Math.round(rot/HP)%op.length)+op.length)%op.length];return fait(C,best.q.y,{n,mag:best.q})}}}
   const C=casesGab(g,nR,cx,cz),x=cx*2+1,z=cz*2+1,w=waterAt(x,z);return fait(C,Math.max(hAt(x,z),w>0?w+.75:0)+.06,{n:nR,bad:!C.every(c=>libre(net,c.x,c.z))})}
-function poserGab(d,p){const net=DEF[d.voie].net,L=[];p.cells.forEach((c,i)=>{const x=c.x*2+1,z=c.z*2+1;let q=NET[net].get(c.x+','+c.z);
+function poserGab(d,p){const net=DEF[d.voie].net,L=[];degage(p.cells);p.cells.forEach((c,i)=>{const x=c.x*2+1,z=c.z*2+1;let q=NET[net].get(c.x+','+c.z);
     if(q){const a=st8(q);q.c|=c.m|c.m<<4|c.b<<8;autour(q);q.vq=4;active.add(q);cur.mov.push({it:q,a,b:st8(q)})}
-    else{const h=hAt(x,z),w=waterAt(x,z),y=p.y,tun=h-y>2.9;if(tun){for(const[u,v]of[[0,0],[.9,0],[-.9,0],[0,.9],[0,-.9]])if(!u&&!v||c.m>>(u>0?0:v>0?1:u<0?2:3)&1)Sculpt.carve({x:x+u,y:y+.95,z:z+v,net:1},1.55,y-.12)}else if(h-y>-1.1&&w<y)levelRect(x,z,1.15,1.15,0,y,1.25);
+    else{const h=hAt(x,z),y=p.y,tun=h-y>2.9;if(tun)for(const[u,v]of[[0,0],[.9,0],[-.9,0],[0,.9],[0,-.9]])if(!u&&!v||c.m>>(u>0?0:v>0?1:u<0?2:3)&1)Sculpt.carve({x:x+u,y:y+.95,z:z+v,net:1},1.55,y-.12);
       q=mkItem({t:d.voie,x,y,z,r:p.r,c:c.m|c.m<<4|c.b<<8});q.tun=tun;addItem(q,true);q.off=1.6;q.fall=true;q.delay=i*.03;writeM(q);cur.add.push(q)}L.push(q)});
   // on accroche tout ce qui se présente bien en face
   for(const q of L)for(let k=0;k<4;k++)if(voulu(q)>>k&1&&!lien(q,k)){const n=nbr(q,k);if(n&&DEF[n.t].nk===d.voie&&Math.abs(n.y-q.y)<.8&&ouvre(n)>>((k+2)%4)&1)relie(q,n)}
   for(const q of L){autour(q);for(let k=0;k<4;k++){const n=lien(q,k);if(n&&n.tun!==undefined&&q.tun!==undefined&&n.tun!==q.tun&&(!L.includes(n)||n.tun)){const e=mkItem({t:'portail',x:(q.x+n.x)/2,y:q.y,z:(q.z+n.z)/2,r:k&1?HP:0});addItem(e,true);cur.add.push(e)}}}
-  Hand.open=1;Snd.block(p.y)}
+  talus(L);Hand.open=1;Snd.block(p.y)}
 // train ou voiture : la voie sous le curseur l'attrape
 function aimRoule(d,r){let best=null,bd=d.run==='rail'?4.5:1.9;for(const q of NET[d.run].values()){const p=atY(q.y+.3),c=Math.hypot(p.x-q.x,p.z-q.z);if(c<bd){bd=c;best=q}}if(!best)return null;const m=liens(best)||voulu(best)||(Math.abs(Math.cos(best.r))>.7?5:10),a=m&5&&(!(m&10)||Math.abs(Math.cos(r))>.7)?0:HP;return{x:best.x,y:best.y+.08,z:best.z,r:a+(Math.cos(r-a)<-.01?Math.PI:0),st:false,mag:best}}

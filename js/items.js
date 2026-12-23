@@ -11,19 +11,19 @@ function pool(k){let p=POOL[k];if(p)return p;const d=ensureDef(k),b=new Bld();d.
   growPool(p,d.net||d.block?32:4);return p}
 function growPool(p,cap){p.cap=cap;for(const q of[p,p.part]){if(!q)continue;const old=q.mesh;if(old){scene.remove(old);old.dispose()}
     q.geo.setAttribute('iTint',new THREE.InstancedBufferAttribute(new Float32Array(cap*3).fill(1),3));
-    const m=q.mesh=new THREE.InstancedMesh(q.geo,itemMat,cap);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.count=0;m.visible=false;scene.add(m)}
+    if(p.d.pente)q.geo.setAttribute('iPente',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4));const m=q.mesh=new THREE.InstancedMesh(q.geo,p.d.pente?voieMat:itemMat,cap);m.frustumCulled=false;m.castShadow=!p.d.net;m.receiveShadow=true;m.count=0;m.visible=false;scene.add(m)}
   p.list.forEach(it=>{setTint(it);writeM(it)});compte(p)}
 const compte=p=>{for(const q of[p,p.part])if(q){q.mesh.count=p.list.length;q.mesh.visible=p.list.length>0}};
 function pAdd(it){const p=pool(it.t);if(p.list.length>=p.cap)growPool(p,p.cap*2);it.slot=p.list.length;p.list.push(it);compte(p);setTint(it);writeM(it)}
 function pDel(it){const p=pool(it.t),l=p.list.pop();if(l!==it){p.list[it.slot]=l;l.slot=it.slot;setTint(l);writeM(l)}compte(p);it.slot=-1}
-function setTint(it){const p=POOL[it.t],c=palCol[it.c]||palCol[0];for(const q of[p,p.part])if(q){const a=q.geo.attributes.iTint;a.setXYZ(it.slot,c.r,c.g,c.b);a.needsUpdate=true}}
+function setTint(it){const p=POOL[it.t],c=palCol[it.c]||palCol[0];for(const q of[p,p.part])if(q){const a=q.geo.attributes.iTint;a.setXYZ(it.slot,c.r,c.g,c.b);a.needsUpdate=true}if(p.d.pente){const a=p.geo.attributes.iPente,e=it.pe;e?a.setXYZW(it.slot,e[0],e[1],e[2],e[3]):a.setXYZW(it.slot,-99,-99,-99,-99);a.needsUpdate=true}}
 const mA=new THREE.Matrix4(),mB=new THREE.Matrix4(),qA=new THREE.Quaternion(),eA=new THREE.Euler(0,0,0,'YXZ'),vA3=new THREE.Vector3(),vB3=new THREE.Vector3();
 function writeM(it){const p=POOL[it.t],k=it.delay>0?0:it.ds,q=it.q;
   if(it.dim)vB3.set(it.dim[0]*k*(1+q*.4),1,it.dim[1]*k*(1+q*.4));else vB3.set(it.s*k*(1+q*.55),it.s*k*(1-q),it.s*k*(1+q*.55));
-  mA.compose(vA3.set(it.x,it.y+it.off+(it.cy||0),it.z),qA.setFromEuler(eA.set(it.tx,it.r+it.tw,it.tz+(it.bz||0))),vB3);p.mesh.setMatrixAt(it.slot,mA);p.mesh.instanceMatrix.needsUpdate=true;
+  mA.compose(vA3.set(it.x,it.y+it.off+(it.cy||0),it.z),it.qu?qA.copy(it.qu):qA.setFromEuler(eA.set(it.tx,it.r+it.tw,it.tz+(it.bz||0))),vB3);p.mesh.setMatrixAt(it.slot,mA);p.mesh.instanceMatrix.needsUpdate=true;
   if(p.part){const o=p.d.part;{const a=it.pa??U.uT.value*o.sp+it.x;o.axis==='y'?mB.makeRotationY(a):o.axis==='x'?mB.makeRotationX(a):mB.makeRotationZ(a)}mB.setPosition(...o.at);mB.premultiply(mA);p.part.mesh.setMatrixAt(it.slot,mB);p.part.mesh.instanceMatrix.needsUpdate=true}}
 const mkItem=o=>({s:1,r:0,c:0,q:0,vq:0,off:0,vy:0,tx:0,tz:0,tw:0,ds:1,delay:0,fall:false,die:false,slot:-1,ph:Math.random()*6.28,...o});
-const alive=d=>d.bob||d.walk||d.swim||d.part||d.smoke||d.spout||d.hover||d.run||d.fly;
+const alive=d=>d.bob||d.walk||d.swim||d.part||d.smoke||d.spout||d.hover||d.run||d.fly||d.anim;
 
 const bdim=(d,r)=>{const o=Math.abs(Math.round(r/HP))%2;return o?[d.block[2],d.block[1],d.block[0]]:d.block};
 function cells(it,fn){const[w,h,l]=bdim(DEF[it.t],it.r),x=Math.round(it.x-w/2),z=Math.round(it.z-l/2),y=Math.round(it.y*2);for(let i=0;i<w;i++)for(let j=0;j<h;j++)for(let k=0;k<l;k++)if(fn(okey(x+i,y+j,z+k))===false)return false;return true}
@@ -38,11 +38,11 @@ function surPilotis(p){const[a,b]=demi(DEF[p.t],p.r);for(const[u,v]of[[0,0],[a,b
 function addItem(it,anim){pool(it.t);items.push(it);it.die=false;it.ds=1;pAdd(it);const d=DEF[it.t];if(d.block)cells(it,k=>{occ.set(k,it)});cover(it,1);
   it.fy=it.home=it.rt=null;it.rev=false;if(d.fly){it.pa=0;it.bz=0}if(d.net)netAdd(it);
   if(d.wag){it.wag=d.wag.map(t=>{const w=mkItem({t,x:it.x,y:it.y,z:it.z,r:it.r,c:it.c});w.own=it;pAdd(w);return w});wagLigne(it,d)}if(d.run){it.rw=0;if(mettre(it,d))placer(it,d);if(it.wag)it.wag.forEach(writeM);majRoulants()}
-  if(it.st)pilotis(it,anim);
+  if(d.sats||d.tend)satCree(it);if(it.st)pilotis(it,anim);
   if(anim||alive(d))active.add(it);lampDirty=true}
 function removeItem(it,anim=true){const i=items.indexOf(it);if(i<0)return;items.splice(i,1);if(DEF[it.t].block)cells(it,k=>{if(occ.get(k)===it)occ.delete(k)});if(it.cov)cover(it,-1);if(DEF[it.t].net)netDel(it);
   if(it.wag){for(const w of it.wag)if(anim){w.die=true;active.add(w)}else{active.delete(w);pDel(w)}it.wag=null}if(DEF[it.t].run)majRoulants();
-  if(it.sub){if(anim){it.sub.die=true;active.add(it.sub)}else{pDel(it.sub);active.delete(it.sub)}it.sub=null}
+  if(it.sat)satFin(it,anim);if(it.sub){if(anim){it.sub.die=true;active.add(it.sub)}else{pDel(it.sub);active.delete(it.sub)}it.sub=null}
   if(anim){it.die=true;active.add(it)}else{active.delete(it);pDel(it)}lampDirty=true}
 let lampDirty=true;
 
@@ -50,7 +50,7 @@ function topBelow(x,y,z,self){let best=groundAt(x,y,z);
   for(const o of items){const ax=o.x-x,az=o.z-z;if(o===self||ax>9||ax<-9||az>9||az<-9)continue;const d=DEF[o.t];let t;if(d.block)t=o.y+d.block[1]/2;else if(d.solid!==undefined)t=o.y+d.solid;else continue;if(t>y+.55||t<=best)continue;
     const c=Math.cos(o.r),s=Math.sin(o.r),dx=x-o.x,dz=z-o.z,lx=dx*c-dz*s,lz=dx*s+dz*c,b=d.bb;if(lx>b.x0&&lx<b.x1&&lz>b.z0&&lz<b.z1)best=t}return best}
 // Après avoir remodelé le sol, chaque chose retrouve sa place en douceur
-function resettle(x0,z0,x1,z1){for(const it of items){const d=DEF[it.t];if(d.net){if(!(it.x<x0||it.x>x1||it.z<z0||it.z>z1))pilier(it);continue}if(d.block||d.dock||it.rt||it.home||it.x<x0||it.x>x1||it.z<z0||it.z>z1)continue;
+function resettle(x0,z0,x1,z1){for(const it of items){const d=DEF[it.t];if(d.net){if(!(it.x<x0||it.x>x1||it.z<z0||it.z>z1))pilier(it);continue}if(d.block||d.dock||d.tend||it.rt||it.home||it.x<x0||it.x>x1||it.z<z0||it.z>z1)continue;
     if(d.deck){const n=surPilotis(it);if(n!==!!it.st){it.st=n;if(it.sub){pDel(it.sub);active.delete(it.sub);it.sub=null}if(n)pilotis(it,true)}continue}
     let y=topBelow(it.x,it.y-(d.hover||0),it.z,it);if(d.float!==undefined){const w=waterAt(it.x,it.z);y=w>0&&w>y?w+d.float:y+(d.swim?0:.25)}else if(it.st)y=Math.max(y,SEA+.9);
     y+=d.hover||0;if(Math.abs(y-it.y)>(d.flat?.15:.01)){it.ty=y;active.add(it)}}}
@@ -86,7 +86,7 @@ function stepItems(dt,T){
     if(!it.fall&&!it.held){
       if(d.bob&&!it.lp&&!it.home){const w=waterAt(it.x,it.z);if(d.float!==undefined&&w>it.y-1||d.hover){const k=d.bob||.6;it.off=d.hover?Math.sin(T*1.3+it.ph)*.07*k:flotteAt(it.x,it.z,T)+Math.sin(T*1.3+it.ph)*.025*k;it.tx=Math.sin(T*1.1+it.ph)*.05*k;it.tz=Math.sin(T*.9+it.ph*1.7)*.035*k}else{it.off=0;it.tx=.1;it.tz=0}}
       if(d.hover){it.off=Math.sin(T*.6+it.ph)*.35;it.tz=Math.sin(T*.5+it.ph)*.04}
-      if(d.run)stepRun(it,d,dt);if(d.fly)stepFly(it,d,dt,T);
+      if(d.anim)d.anim(it,T,dt);if(d.run)stepRun(it,d,dt);if(d.fly)stepFly(it,d,dt,T);
       if(d.walk||d.swim)wander(it,d,dt,T);
       if(d.dive){const h=waterAt(it.x,it.z)-hAt(it.x,it.z),k=smooth(.05,.65,Math.sin(T*.17+it.ph));it.off-=k*clamp(h-1.7,0,2.6);if(k>.02&&k<.98&&Math.random()<dt*9)puff(it.x+JIT(),SEA+.05,it.z+JIT(),'#e9fbfa',{v:.4,vy:.5,g:0,s:.13,d:1.3})}
       if(d.smoke&&Math.random()<dt*2.2){const p=d.smoke,c=Math.cos(it.r),s=Math.sin(it.r);puff(it.x+(p[0]*c+p[2]*s)*it.s,it.y+p[1]*it.s,it.z+(-p[0]*s+p[2]*c)*it.s,'#fbf7f5',{v:.3,vy:1.25,g:-.1,s:.19,d:.36,dr:.15,vx:.55,gr:1.5})}

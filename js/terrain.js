@@ -74,6 +74,7 @@ const Sculpt={
       paintAt(a,0,PAINT[a*4]+f*k*1400);paintAt(a,1,PAINT[a*4+1]*(1-f*k*4));paintAt(a,2,PAINT[a*4+2]*(1-f*k*4));paintAt(a,3,lerp(PAINT[a*4+3],128,Math.min(1,f*k*6)))});spill(p,r)},
   paint(p,r,k,s){paintDirty=true;eachIn(p.x,p.z,r,(x,z,f,a)=>{const g=Math.min(1,f*k*22),m=s.mat;
       for(let c=0;c<3;c++)paintAt(a,c,lerp(PAINT[a*4+c],m===c?255:0,g));paintAt(a,3,lerp(PAINT[a*4+3],m===3?255:m===4?0:128,g))},Math.max(edge,.6))},
+  snow(p,r,k){paintDirty=true;eachIn(p.x,p.z,r,(x,z,f,a)=>{const g=Math.min(1,f*k*20);paintAt(a,0,lerp(PAINT[a*4],0,g));paintAt(a,1,lerp(PAINT[a*4+1],0,g));paintAt(a,2,lerp(PAINT[a*4+2],255,g));paintAt(a,3,lerp(PAINT[a*4+3],128,g))},Math.max(edge,.5))},
   // r = demi-largeur du lit, s.dep = profondeur
   river(p,r,k,s){
     if(!s.best){s.best=new Float32Array(N*N).fill(1e9);s.h0=H.slice();s.w0=RW.slice()}
