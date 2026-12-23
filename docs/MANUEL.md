@@ -13,6 +13,8 @@ Le bouton « Nouvelle île » en propose six. L'île en cours est alors remplac�
 | Archipel | Six îlots à relier |
 | Grande montagne | Un sommet enneigé au milieu de la mer |
 
+![L’île déserte](captures/ile-deserte.jpg)
+
 ## Commandes
 
 | Commande | Action |
