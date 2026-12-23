@@ -19,7 +19,7 @@ function pDel(it){const p=pool(it.t),l=p.list.pop();if(l!==it){p.list[it.slot]=l
 function setTint(it){const p=POOL[it.t],c=palCol[it.c]||palCol[0];for(const q of[p,p.part])if(q){const a=q.geo.attributes.iTint;a.setXYZ(it.slot,c.r,c.g,c.b);a.needsUpdate=true}if(p.d.pente){const a=p.geo.attributes.iPente,e=it.pe;e?a.setXYZW(it.slot,e[0],e[1],e[2],e[3]):a.setXYZW(it.slot,-99,-99,-99,-99);a.needsUpdate=true}}
 const mA=new THREE.Matrix4(),mB=new THREE.Matrix4(),qA=new THREE.Quaternion(),eA=new THREE.Euler(0,0,0,'YXZ'),vA3=new THREE.Vector3(),vB3=new THREE.Vector3();
 function writeM(it){const p=POOL[it.t],k=it.delay>0?0:it.ds,q=it.q;
-  if(it.dim)vB3.set(it.dim[0]*k*(1+q*.4),1,it.dim[1]*k*(1+q*.4));else vB3.set(it.s*k*(1+q*.55),it.s*k*(1-q),it.s*k*(1+q*.55));
+  if(it.dim)vB3.set(it.dim[0]*k*(1+q*.4),it.dim[2]??1,it.dim[1]*k*(1+q*.4));else vB3.set(it.s*k*(1+q*.55),it.s*k*(1-q),it.s*k*(1+q*.55));
   mA.compose(vA3.set(it.x,it.y+it.off+(it.cy||0),it.z),it.qu?qA.copy(it.qu):qA.setFromEuler(eA.set(it.tx,it.r+it.tw,it.tz+(it.bz||0))),vB3);p.mesh.setMatrixAt(it.slot,mA);p.mesh.instanceMatrix.needsUpdate=true;
   if(p.part){const o=p.d.part;{const a=it.pa??U.uT.value*o.sp+it.x;o.axis==='y'?mB.makeRotationY(a):o.axis==='x'?mB.makeRotationX(a):mB.makeRotationZ(a)}mB.setPosition(...o.at);mB.premultiply(mA);p.part.mesh.setMatrixAt(it.slot,mB);p.part.mesh.instanceMatrix.needsUpdate=true}}
 const mkItem=o=>({s:1,r:0,c:0,q:0,vq:0,off:0,vy:0,tx:0,tz:0,tw:0,ds:1,delay:0,fall:false,die:false,slot:-1,ph:Math.random()*6.28,...o});
@@ -67,7 +67,7 @@ function stepParts(dt){let n=0;for(let i=parts.length-1;i>=0;i--){const p=parts[
   pMesh.count=n;pMesh.instanceMatrix.needsUpdate=true;pMesh.instanceColor.needsUpdate=true}
 
 // --- vie des objets
-function land(it){const d=DEF[it.t],b=d.bb,r=Math.max(b.x1-b.x0,b.z1-b.z0)/2*it.s,w=waterAt(it.x,it.z);it.vq=d.block?6.5:d.spray?5.5:4.6;
+function land(it){const d=DEF[it.t];if(d.pose)d.pose(it);const b=d.bb,r=Math.max(b.x1-b.x0,b.z1-b.z0)/2*it.s,w=waterAt(it.x,it.z);it.vq=d.block?6.5:d.spray?5.5:4.6;
   if(d.float!==undefined&&w>0){splash(it.x,it.y,it.z,12+r*5,.8+r*.15);Snd.splash(r)}else{ring(it.x,it.y,it.z,w>0&&it.y<w+.3?'#dff6f4':'#fbf3e4',Math.min(r,2.6),d.block?8:Math.min(20,8+r*5|0));if(d.block)Snd.block(it.y);else Snd.thud(r)}
   if(d.spray)for(let i=0;i<5;i++)puff(it.x,it.y+1.5+Math.random(),it.z,'#b9dd96',{v:1.6,g:3,s:.13});
   // onde de choc toute douce chez les voisins
@@ -86,12 +86,12 @@ function stepItems(dt,T){
     if(!it.fall&&!it.held){
       if(d.bob&&!it.lp&&!it.home){const w=waterAt(it.x,it.z);if(d.float!==undefined&&w>it.y-1||d.hover){const k=d.bob||.6;it.off=d.hover?Math.sin(T*1.3+it.ph)*.07*k:flotteAt(it.x,it.z,T)+Math.sin(T*1.3+it.ph)*.025*k;it.tx=Math.sin(T*1.1+it.ph)*.05*k;it.tz=Math.sin(T*.9+it.ph*1.7)*.035*k}else{it.off=0;it.tx=.1;it.tz=0}}
       if(d.hover){it.off=Math.sin(T*.6+it.ph)*.35;it.tz=Math.sin(T*.5+it.ph)*.04}
-      if(d.anim)d.anim(it,T,dt);if(d.run)stepRun(it,d,dt);if(d.fly)stepFly(it,d,dt,T);
+      if(d.run)stepRun(it,d,dt);if(d.fly)stepFly(it,d,dt,T);
       if(d.walk||d.swim)wander(it,d,dt,T);
       if(d.dive){const h=waterAt(it.x,it.z)-hAt(it.x,it.z),k=smooth(.05,.65,Math.sin(T*.17+it.ph));it.off-=k*clamp(h-1.7,0,2.6);if(k>.02&&k<.98&&Math.random()<dt*9)puff(it.x+JIT(),SEA+.05,it.z+JIT(),'#e9fbfa',{v:.4,vy:.5,g:0,s:.13,d:1.3})}
       if(d.smoke&&Math.random()<dt*2.2){const p=d.smoke,c=Math.cos(it.r),s=Math.sin(it.r);puff(it.x+(p[0]*c+p[2]*s)*it.s,it.y+p[1]*it.s,it.z+(-p[0]*s+p[2]*c)*it.s,'#fbf7f5',{v:.3,vy:1.25,g:-.1,s:.19,d:.36,dr:.15,vx:.55,gr:1.5})}
       if(d.spout&&(!d.swim||Math.sin(T*.8+it.ph)>.75)&&Math.random()<dt*34){const p=d.spout,c=Math.cos(it.r),s=Math.sin(it.r);puff(it.x+p[0]*c*it.s,it.y+p[1]*it.s,it.z-p[0]*s*it.s,'#d8f4f4',{v:.8,vy:3.4,g:9,s:.11,d:1.3,dr:.2})}}
-    if(it.wag)for(const w of it.wag){w.off=it.off;w.ds=it.ds;w.q=it.q;writeM(w)}
+    if(d.anim)d.anim(it,T,dt);if(it.wag)for(const w of it.wag){w.off=it.off;w.ds=it.ds;w.q=it.q;writeM(w)}
     writeM(it);if(!keep)active.delete(it)}}
 function wander(it,d,dt,T){
   if(it.hx===undefined){it.hx=it.x;it.hz=it.z;it.wt=Math.random()*3}
