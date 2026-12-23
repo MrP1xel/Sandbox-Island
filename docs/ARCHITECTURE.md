@@ -78,7 +78,7 @@ Chaque action est encadrée par `begin()` et `commit()`. L'entrée d'historique 
 
 ## Sauvegarde
 
-`serialize()` produit un texte JSON (version 2) avec l'heure, la caméra, le terrain compressé et la liste des objets. Il est écrit dans `localStorage`, sous la clé `petite-ile-1`, environ 1,5 seconde après une modification. `deserialize()` lit aussi la version 1, dont la grille était deux fois plus large.
+`serialize()` produit un texte JSON (version 2) avec l'heure, la caméra, le terrain compressé et la liste des objets. Il est écrit dans `localStorage`, sous la clé `petite-ile-1` (à garder telle quelle : la changer ferait perdre les îles déjà sauvegardées), environ 1,5 seconde après une modification. `deserialize()` lit aussi la version 1, dont la grille était deux fois plus large.
 
 ## Fluidité
 

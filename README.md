@@ -1,4 +1,4 @@
-# Petite île
+# Sandbox Island
 
 Un jeu bac à sable 3D, calme et sans but : pas d'ennemi, pas de score. Une main géante façonne une île au milieu de la mer, puis on y construit ce qu'on veut.
 
