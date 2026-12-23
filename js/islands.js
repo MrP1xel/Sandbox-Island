@@ -7,7 +7,21 @@ function scatter(n,seed,kinds,ok,gap=2.2){const pts=items.map(i=>[i.x,i.z,2.6]);
     const k=kinds[hash(i,3,seed)*kinds.length|0];spawn(k,x,z,{r:hash(i,4,seed)*6.28,s:.8+hash(i,5,seed)*.42,c:DEF[k].tint?hash(i,6,seed)*9|0:0});pts.push([x,z,gap]);n--}}
 const bump=(x,z,cx,cz,r)=>{const d=Math.hypot(x-cx,z-cz)/r;return d<1?(1-d*d)**2:0};
 const shelf=(k)=>k<1?SEA+.25+2.7*smooth(1,.62,k):SEA+.25-7.4*smooth(1,1.55,k);
+const bati=(t,x,z,o={})=>{ensureDef(t);pool(t);const d=DEF[t],b=d.bb,y=o.y??hAt(x,z),r=o.r||0,q=Math.abs(Math.sin(r))>.5;if(d.flat)levelRect(x,z,(q?b.z1-b.z0:b.x1-b.x0)/2+.2,(q?b.x1-b.x0:b.z1-b.z0)/2+.2,0,y,1.4);return spawn(t,x,z,{y:y+(d.hover||0),...o,r})};
+const relie2=(t,a,b,c)=>poseTend(t,{x:a[0],z:a[1],y:solL(...a)},{x:b[0],z:b[1],y:solL(...b)},c);
 const GEN={
+  loisirs(){fromHeights((x,z)=>{const a=Math.atan2(z-MID,x-MID),d=Math.hypot(x-MID,z-MID),h=Math.min(SEA+2.9,shelf(d/(46+Math.sin(a*3+.4)*2+(fbm(x*.07,z*.07,24)-.5)*6))),rg=1-Math.abs(vnoise(x*.12,z*.12,18)*2-1);
+      return h+bump(x,z,36,33,25)**.9*(17+rg*5)+bump(x,z,62,22,15)*9+(h>SEA+2?(fbm(x*.16,z*.16,22)-.5)*.3:0)});
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=i+N*j,x=i/G,z=j/G,h=H[a]+(fbm(x*.2,z*.2,9)-.5)*4;if(h>SEA+7.5&&x<58){paintAt(a,2,255);paintAt(a,3,128)}}
+    const s={};for(let t=0;t<=1;t+=.02){const x=51+Math.sin(t*4)*2.5+t*16,z=30-t*22;Sculpt.river({x,z},1.6,1,s)}
+    tracer('route',[[13,30],[43,30],[43,37],[35,37],[35,43],[13,43],[13,30]]);tracer('route',[[23,30],[23,43]]);tracer('route',[[35,30],[35,37]]);
+    bati('entrp',57,64.5,{r:Math.PI,c:8});bati('russe',36,80,{r:Math.PI,c:0});bati('roueg~8',56,82,{c:5});bati('volan',66.5,79,{c:8});bati('pirat',39,69,{r:Math.PI,c:0});bati('tasse',50,71,{c:8});bati('pieuv',64,70,{c:7});bati('tourc',75,72.5,{c:6});bati('hante',76,80,{c:17});bati('chapi',50,92,{c:0});bati('glacs',57,71,{c:5});bati('barbe',57,75,{r:HP,c:8});bati('ballo',59.5,68);bati('feuar',66,90);bati('visit',55,68,{c:3});bati('visit',60,74,{c:6});bati('mascot',53,66.5,{c:1});
+    bati('hotpa~4',66,57.3,{c:8});bati('parkg',52,57);bati('parkp',58,57);bati('imm~4',42,57,{c:1});bati('chalr',33,57.5,{c:0});bati('skiz',30,68,{r:HP,c:6});bati('patn',37,64.2,{c:5});bati('hotm~5',51,48,{c:3});bati('forf',42,47.5,{c:6});bati('cot',64,48,{r:Math.PI,c:2});bati('villa',77,57.5,{c:9});
+    relie2('telecab',[32,53],[36,33],5);relie2('telesi',[42,53],[42,34],0);bati('refug',30.5,33,{r:.6,c:12});bati('bonh',38.5,50);bati('depis',40.5,29.5,{r:-.4,c:0});bati('canon',45,42,{r:-2.4,c:1});
+    for(const[x,z]of[[84,30],[88,37],[79,24]])bati('eolien~4',x,z,{r:.3,c:0});for(const[x,z]of[[100,70],[103,80],[99,90]])spawn('eolmer',x,z,{r:.4,c:0});bati('solaf',80,42,{r:0});bati('trafo',78,35,{c:4});relie2('ligne',[80,45],[72,53]);
+    for(const[t,x,z,c]of[['trtou',40,61,0],['auto',50,61,3],['bus',60,61,1],['chasn',47,53,1],['taxi',71,67,2]]){const v=voieProche('road',x,z);if(v)spawn(t,v.x??x,v.z??z,{c})}
+    spawn('ferry',58,107,{r:.1,c:5});spawn('ball',74,30,{c:8});
+    scatter(30,5,['pine','snowpine'],(h,s,x)=>h>SEA+7&&h<26&&s<1.4&&x<60,2.4);scatter(26,6,['oak','birch','cherry','hydr'],(h,s)=>h>SEA+2.2&&h<SEA+6&&s<.8,2.8);scatter(16,8,['palm','palm2'],(h,s)=>h>SEA+.6&&h<SEA+2.2&&s<.7,2.8)},
   bourg(){fromHeights((x,z)=>{const a=Math.atan2(z-MID,x-MID),d=Math.hypot((x-MID)*.92,z-MID),R=40+Math.sin(a*3+1)*2+(fbm(x*.07,z*.07,14)-.5)*7;let h=shelf(d/R);const rg=1-Math.abs(vnoise(x*.13,z*.13,8)*2-1);h+=bump(x,z,38,28,12.5)**.85*(13+rg*7);return h+(fbm(x*.16,z*.16,12)-.5)*.5*smooth(SEA,SEA+2,h)});
     tracer('rail',[[13,16],[34,16],[34,31],[13,31],[13,16]]);tracer('route',[[17,20],[30,20],[30,27],[17,27],[17,20]]);tracer('route',[[23,20],[23,27]]);
     const sol=(t,x,z,o={})=>{ensureDef(t);pool(t);const d=DEF[t],b=d.bb,y=o.y??hAt(x,z),r=o.r||0,q=Math.abs(Math.sin(r))>.5;if(d.flat)levelRect(x,z,(q?b.z1-b.z0:b.x1-b.x0)/2+.2,(q?b.x1-b.x0:b.z1-b.z0)/2+.2,0,y,1.4);return spawn(t,x,z,{y:y+(d.hover||0),...o,r})};
