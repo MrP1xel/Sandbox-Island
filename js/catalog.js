@@ -29,7 +29,7 @@ const body=(b,r,x,y,z,sx,c,o={})=>b.ball(r,x,y,z,c,{sx,sy:.92,d:2,g0:.8,...o});
 const eyes=(b,x,y,z,s=.045)=>{for(const q of[-1,1]){b.ball(s,x,y,q*z,'#4a3f52',{d:1});b.ball(s*.4,x+s*.7,y+s*.4,q*z,WH,{d:0})}};
 
 const DEF={};const CATS=[['blocs','Blocs'],['nature','Nature'],['maisons','Maisons'],['ville','Ville'],['rues','Rues'],['plage','Plage'],['port','Port'],['trains','Trains'],['aero','Aérodrome'],['ski','Ski'],['parc','Parc'],['energie','Énergie'],['deco','Déco'],['animaux','Animaux']];
-const def=(k,cat,n,make,o={})=>{DEF[k]={k,cat,n,make,...o}};
+const def=(k,cat,n,make,o={})=>{DEF[k]={k,cat,n,make,...o,...(o.dyn&&o.fl?o.dyn(o.fl[2]):{})}};
 
 // ---- BLOCS (w,h en demi-blocs,d)
 const studG=()=>{const g=new THREE.CylinderGeometry(.135,.145,.1,9).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,P=[],Q=[];for(let i=0;i<p.count;i++)if(n.getY(i)>-.9){P.push(p.getX(i),p.getY(i)+.05,p.getZ(i));Q.push(n.getX(i),n.getY(i),n.getZ(i))}const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.Float32BufferAttribute(P,3));r.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));return r};
