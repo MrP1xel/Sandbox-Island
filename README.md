@@ -18,7 +18,7 @@ python3 -m http.server 8000
 
 Puis ouvre <http://localhost:8000>.
 
-Pour tout voir d'un coup, clique sur « Nouvelle île » en haut à droite et choisis **Petit bourg** ou **Île des loisirs**. **Île surprise** en tire une nouvelle au hasard à chaque clic.
+Pour tout voir d'un coup, clique sur le bouton en forme d’île en haut à droite et choisis **Petit bourg** ou **Île des loisirs**. **Île surprise** en tire une nouvelle au hasard à chaque clic.
 
 ## Ce qu'on peut faire
 

@@ -2,7 +2,7 @@
 
 ## Les îles de départ
 
-Le bouton « Mes îles » en propose huit. L'île en cours est alors remplacée : garde-la d'abord dans un des quatre emplacements si tu y tiens.
+Le bouton en forme d’île, en haut à droite, en propose huit. L'île en cours est alors remplacée : garde-la d'abord dans un des quatre emplacements si tu y tiens.
 
 | Île | Contenu |
 |---|---|
@@ -54,7 +54,7 @@ Le bouton « Mes îles » en propose huit. L'île en cours est alors remplacée 
 | Plage | Étale du sable, même au large |
 | Rivière | Trace du haut vers la mer : l'eau suit la pente et fait des cascades |
 | Grotte | Clique sur un flanc de montagne, puis glisse pour prolonger le tunnel |
-| Enneiger | Dépose de la neige, même en basse altitude ; Maj pour la faire fondre |
+| Enneiger | Dépose de la neige, même en basse altitude ; Peindre, « naturel », l'enlève |
 | Lisser | Adoucit les reliefs |
 | Aplanir | Met le sol au niveau du point cliqué |
 | Peindre | Herbe, sable, sentier, roche, neige, ou retour au naturel |
