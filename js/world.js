@@ -104,7 +104,7 @@ function flushTerrain(now=0){if(dirty.size)capAt0=-1;updateCap();
   if(riverDirty){rebuildRiver();riverDirty=false}
   // l'herbe suit le pinceau quelques fois par seconde, cela suffit
   if(decorQ.size&&now-decorT>.1){decorT=now;const w=CS/G;for(const k of decorQ){const X=(k%NC)*w,Z=(k/NC|0)*w;for(let z=Z;z<Z+w;z++)for(let x=X;x<X+w;x++)decorAt(x,z)}decorQ.clear()}
-  packDecor()}
+}
 
 // --- matière des objets : couleur par sommet, teinte, lueur nocturne, balancement au vent
 // pente : les pièces de voie s'inclinent d'un bord à l'autre ; neige : ce qui regarde le ciel blanchit sur un sol enneigé
@@ -157,5 +157,3 @@ function decorAt(x,z){const a=x+WS*z,h0=hAt(x,z),gi=x*G+N*z*G;
       if(on){const sc=lerp(d.s0,d.s1,hash(x,z,d.seed+3));_m.compose(_p.set(X,h-.04,Z),_q.setFromAxisAngle(_s.set(0,1,0),hash(x,z,d.seed+4)*6.28),_s.set(sc,sc,sc))}}
     d.on[a]=on?1:0;if(on)_m.toArray(d.all,a*16)}decDirty=true}
 let decDirty=false;
-// ne dessiner que les places occupées
-function packDecor(){if(!decDirty)return;decDirty=false;for(const d of DEC){const M=d.mesh.instanceMatrix,t=d.mesh.geometry.attributes.iTint;let n=0;for(let a=0;a<WS*WS;a++)if(d.on[a]){M.array.set(d.all.subarray(a*16,a*16+16),n*16);t.array.set(d.tint.subarray(a*3,a*3+3),n*3);n++}d.mesh.count=n;M.needsUpdate=t.needsUpdate=true}}

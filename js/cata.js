@@ -43,13 +43,13 @@ const proches=(x,z,r)=>items.filter(i=>Math.hypot(i.x-x,i.z-z)<r);
 const loin=(it,x,z,v)=>{const a=Math.atan2(it.z-z,it.x-x);return[Math.cos(a)*v,Math.sin(a)*v]};
 
 function lanceCata(t,p,f){if(Cata.on||cur)return;begin();const e=cur;Cata.on={t,e,f,T:0,vus:new Set(),trous:[]};Cata.on.pas=FAIRE[t](p,f);btns();$('#hint').textContent={tsunami:'La mer se retire, puis la vague arrive…',volcan:'La terre gronde, le volcan pousse…',meteore:'Quelque chose brille dans le ciel…',seisme:'Le sol tremble…'}[t]}
-function finCata(ok=true){const c=Cata.on;if(!c)return;soutien();Cata.on=null;U.uTs.value.set(0,0,0,0);sea.material.depthWrite=false;
+function finCata(ok=true){const c=Cata.on;if(!c)return;soutien();Cata.on=null;U.uTs.value.set(0,0,0,0);seaMat.depthWrite=false;
   if(ok){flushTerrain(T);resettle(0,0,WS,WS);cur=c.e;commit();setMode(mode,true);if(Cata.rep&&undoS.length&&undoS[undoS.length-1]===c.e)Cata.fini={t:3.2,e:c.e}}else{cur=null;stroke=null}}
 function stopCata(){if(Cata.on)finCata(false);Cata.fini=null;for(const q of Cata.ghosts)pDel(q.g);Cata.ghosts.length=0;roches.length=0;rocMesh.count=0;froid();U.uRi.value.set(0,0,0,0);Cata.sec=0}
 
 const FAIRE={
   tsunami(p,f){const l=Math.hypot(MID-p.x,MID-p.z);let dx=(MID-p.x)/l,dz=(MID-p.z)/l;if(l<4){dx=-Math.sin(view.yaw);dz=-Math.cos(view.yaw)}U.uTd.value.set(dx,dz,MID,MID);const A=2.6+f*8,vu=new Set(),v=17;let bruit=0;
-    return(dt,t)=>{const u=U.uTs.value;u.z=-1.5*smooth(0,2.2,t)*(1-smooth(3,5,t));u.x=-96+Math.max(0,t-1.2)*v;const fin=smooth(8.5,15,t);u.y=A*smooth(-92,-58,u.x)*(1-fin);sea.material.depthWrite=u.y>.2;Cata.ombre=smooth(0,2,t)*(1-fin)*.55;
+    return(dt,t)=>{const u=U.uTs.value;u.z=-1.5*smooth(0,2.2,t)*(1-smooth(3,5,t));u.x=-96+Math.max(0,t-1.2)*v;const fin=smooth(8.5,15,t);u.y=A*smooth(-92,-58,u.x)*(1-fin);seaMat.depthWrite=u.y>.2;Cata.ombre=smooth(0,2,t)*(1-fin)*.55;
       Cata.sec=Math.max(Cata.sec,u.y>1?.12*(1-fin)*smooth(-60,-20,u.x):0);Snd.gronde(Math.min(1,u.y/7)*.9);
       U.uWe.value.x=Math.max(U.uWe.value.x,0);
       for(const it of items.slice()){if(vu.has(it))continue;const b=u.x-((it.x-MID)*dx+(it.z-MID)*dz);if(b<1.2)continue;vu.add(it);const y=SEA+vagueAt(it.x,it.z),d=DEF[it.t],h=(y-it.y)*(1-derriere(it.x,it.z,dx,dz,y));if(d.digue){it.vq+=2;splash(it.x,y,it.z,8,1.3);continue}

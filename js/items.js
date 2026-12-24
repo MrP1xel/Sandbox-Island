@@ -11,17 +11,17 @@ function pool(k){let p=POOL[k];if(p)return p;const d=ensureDef(k),b=new Bld();d.
   growPool(p,d.net||d.block?32:4);return p}
 function growPool(p,cap){p.cap=cap;for(const q of[p,p.part]){if(!q)continue;const old=q.mesh;if(old){scene.remove(old);old.dispose()}
     q.geo.setAttribute('iTint',new THREE.InstancedBufferAttribute(new Float32Array(cap*3).fill(1),3));
-    if(p.d.pente)q.geo.setAttribute('iPente',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4));const m=q.mesh=new THREE.InstancedMesh(q.geo,p.d.pente?voieMat:itemMat,cap);m.frustumCulled=false;m.castShadow=!p.d.net;m.receiveShadow=true;m.count=0;m.visible=false;scene.add(m)}
+    if(p.d.pente)q.geo.setAttribute('iPente',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4));const m=q.mesh=new THREE.InstancedMesh(q.geo,p.d.pente?voieMat:itemMat,cap);m.frustumCulled=false;m.castShadow=!p.d.net;m.receiveShadow=true;m.count=0;m.visible=false;if(m.castShadow)lodOmbre(m);scene.add(m);q.M=new Float32Array(cap*16);q.C=new Float32Array(cap*3).fill(1);q.E=p.d.pente?new Float32Array(cap*4):null;q.V=new Uint32Array(cap);q.h=null;q.sale=q.saleC=true}
   p.list.forEach(it=>{setTint(it);writeM(it)});compte(p)}
-const compte=p=>{for(const q of[p,p.part])if(q){q.mesh.count=p.list.length;q.mesh.visible=p.list.length>0}};
+const compte=p=>{for(const q of[p,p.part])if(q)q.sale=true};
 function pAdd(it){const p=pool(it.t);if(p.list.length>=p.cap)growPool(p,p.cap*2);it.slot=p.list.length;p.list.push(it);compte(p);setTint(it);writeM(it)}
 function pDel(it){const p=pool(it.t),l=p.list.pop();if(l!==it){p.list[it.slot]=l;l.slot=it.slot;setTint(l);writeM(l)}compte(p);it.slot=-1}
-function setTint(it){const p=POOL[it.t],c=palCol[it.c]||palCol[0];for(const q of[p,p.part])if(q){const a=q.geo.attributes.iTint;a.setXYZ(it.slot,c.r,c.g,c.b);a.needsUpdate=true}if(p.d.pente){const a=p.geo.attributes.iPente,e=it.pe;e?a.setXYZW(it.slot,e[0],e[1],e[2],e[3]):a.setXYZW(it.slot,-99,-99,-99,-99);a.needsUpdate=true}}
+function setTint(it){const p=POOL[it.t],c=palCol[it.c]||palCol[0];for(const q of[p,p.part])if(q){const a=q.C,i=it.slot*3;a[i]=c.r;a[i+1]=c.g;a[i+2]=c.b;q.sale=q.saleC=true}if(p.E){const a=p.E,i=it.slot*4,e=it.pe;for(let j=0;j<4;j++)a[i+j]=e?e[j]:-99}}
 const mA=new THREE.Matrix4(),mB=new THREE.Matrix4(),qA=new THREE.Quaternion(),eA=new THREE.Euler(0,0,0,'YXZ'),vA3=new THREE.Vector3(),vB3=new THREE.Vector3();
 function writeM(it){const p=POOL[it.t],k=it.delay>0?0:it.ds,q=it.q;
   if(it.dim)vB3.set(it.dim[0]*k*(1+q*.4),it.dim[2]??1,it.dim[1]*k*(1+q*.4));else vB3.set(it.s*k*(1+q*.55),it.s*k*(1-q),it.s*k*(1+q*.55));
-  mA.compose(vA3.set(it.x,it.y+it.off+(it.cy||0),it.z),it.qu?qA.copy(it.qu):qA.setFromEuler(eA.set(it.tx,it.r+it.tw,it.tz+(it.bz||0))),vB3);p.mesh.setMatrixAt(it.slot,mA);p.mesh.instanceMatrix.needsUpdate=true;
-  if(p.part){const o=p.d.part;{const a=it.pa??U.uT.value*o.sp+it.x;o.axis==='y'?mB.makeRotationY(a):o.axis==='x'?mB.makeRotationX(a):mB.makeRotationZ(a)}mB.setPosition(...o.at);mB.premultiply(mA);p.part.mesh.setMatrixAt(it.slot,mB);p.part.mesh.instanceMatrix.needsUpdate=true}}
+  mA.compose(vA3.set(it.x,it.y+it.off+(it.cy||0),it.z),it.qu?qA.copy(it.qu):qA.setFromEuler(eA.set(it.tx,it.r+it.tw,it.tz+(it.bz||0))),vB3);mA.toArray(p.M,it.slot*16);p.sale=true;
+  if(p.part){const o=p.d.part;{const a=it.pa??U.uT.value*o.sp+it.x;o.axis==='y'?mB.makeRotationY(a):o.axis==='x'?mB.makeRotationX(a):mB.makeRotationZ(a)}mB.setPosition(...o.at);mB.premultiply(mA);mB.toArray(p.part.M,it.slot*16);p.part.sale=true}}
 const mkItem=o=>({s:1,r:0,c:0,q:0,vq:0,off:0,vy:0,tx:0,tz:0,tw:0,ds:1,delay:0,fall:false,die:false,slot:-1,ph:Math.random()*6.28,...o});
 const alive=d=>d.bob||d.walk||d.swim||d.part||d.smoke||d.spout||d.hover||d.run||d.fly||d.anim;
 
@@ -35,19 +35,19 @@ function pilotis(it,anim){const b=DEF[it.t].bb;it.sub=mkItem({t:'_stilt',x:it.x,
 // un morceau de piste a besoin de pilotis dès qu'un de ses coins est dans le vide
 const demi=(d,r)=>{const b=d.bb,q=Math.abs(Math.cos(r))>.7;return q?[d.snap/2,d.larg/2]:[d.larg/2,d.snap/2]};
 function surPilotis(p){const[a,b]=demi(DEF[p.t],p.r);for(const[u,v]of[[0,0],[a,b],[-a,b],[a,-b],[-a,-b]])if(hAt(p.x+u*.9,p.z+v*.9)<p.y-2.2)return true;return false}
-function addItem(it,anim){pool(it.t);items.push(it);it.die=false;it.ds=1;pAdd(it);const d=DEF[it.t];if(d.block)cells(it,k=>{occ.set(k,it)});cover(it,1);
+function addItem(it,anim){grilOk=false;pool(it.t);items.push(it);it.die=false;it.ds=1;pAdd(it);const d=DEF[it.t];if(d.block)cells(it,k=>{occ.set(k,it)});cover(it,1);
   it.fy=it.home=it.rt=null;it.rev=false;if(d.fly){it.pa=0;it.bz=0}if(d.net)netAdd(it);
   if(d.wag){it.wag=d.wag.map(t=>{const w=mkItem({t,x:it.x,y:it.y,z:it.z,r:it.r,c:it.c});w.own=it;pAdd(w);return w});wagLigne(it,d)}if(d.run){it.rw=0;if(mettre(it,d))placer(it,d);if(it.wag)it.wag.forEach(writeM);majRoulants()}
   if(d.sats||d.tend)satCree(it);if(it.st)pilotis(it,anim);
   if(anim||alive(d))active.add(it);lampDirty=true}
-function removeItem(it,anim=true){const i=items.indexOf(it);if(i<0)return;items.splice(i,1);if(DEF[it.t].block)cells(it,k=>{if(occ.get(k)===it)occ.delete(k)});if(it.cov)cover(it,-1);if(DEF[it.t].net)netDel(it);
+function removeItem(it,anim=true){const i=items.indexOf(it);if(i<0)return;grilOk=false;items.splice(i,1);if(DEF[it.t].block)cells(it,k=>{if(occ.get(k)===it)occ.delete(k)});if(it.cov)cover(it,-1);if(DEF[it.t].net)netDel(it);
   if(it.wag){for(const w of it.wag)if(anim){w.die=true;active.add(w)}else{active.delete(w);pDel(w)}it.wag=null}if(DEF[it.t].run)majRoulants();
   if(it.sat)satFin(it,anim);if(it.sub){if(anim){it.sub.die=true;active.add(it.sub)}else{pDel(it.sub);active.delete(it.sub)}it.sub=null}
   if(anim){it.die=true;active.add(it)}else{active.delete(it);pDel(it)}lampDirty=true}
 let lampDirty=true;
 
 function topBelow(x,y,z,self){let best=groundAt(x,y,z);
-  for(const o of items){const ax=o.x-x,az=o.z-z;if(o===self||ax>9||ax<-9||az>9||az<-9)continue;const d=DEF[o.t];let t;if(d.block)t=o.y+d.block[1]/2;else if(d.solid!==undefined)t=o.y+d.solid;else continue;if(t>y+.55||t<=best)continue;
+  for(const o of autourDe(x,z,vT1)){const ax=o.x-x,az=o.z-z;if(o===self||ax>9||ax<-9||az>9||az<-9)continue;const d=DEF[o.t];let t;if(d.block)t=o.y+d.block[1]/2;else if(d.solid!==undefined)t=o.y+d.solid;else continue;if(t>y+.55||t<=best)continue;
     const c=Math.cos(o.r),s=Math.sin(o.r),dx=x-o.x,dz=z-o.z,lx=dx*c-dz*s,lz=dx*s+dz*c,b=d.bb;if(lx>b.x0&&lx<b.x1&&lz>b.z0&&lz<b.z1)best=t}return best}
 // Après avoir remodelé le sol, chaque chose retrouve sa place en douceur
 function resettle(x0,z0,x1,z1){for(const it of items){const d=DEF[it.t];if(d.net){if(!(it.x<x0||it.x>x1||it.z<z0||it.z>z1))pilier(it);continue}if(d.block||d.dock||d.tend||it.rt||it.home||it.x<x0||it.x>x1||it.z<z0||it.z>z1)continue;
@@ -64,7 +64,7 @@ function ring(x,y,z,c,r,n){for(let i=0;i<n;i++){const a=i/n*6.28;parts.length<PN
 function splash(x,y,z,n=14,k=1){for(let i=0;i<n;i++)puff(x,y,z,i%2?'#e9fbfa':'#a9e6e2',{v:2*k,vy:5*k,g:13,s:.15*k,d:1.5,dr:.6})}
 function stepParts(dt){let n=0;for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt*p.d;if(p.l<=0){parts[i]=parts[parts.length-1];parts.pop()}}
   for(const p of parts){const f=Math.exp(-p.dr*dt);p.vx*=f;p.vz*=f;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const s=p.s*Math.min(1,p.l*2.2)*Math.min(1,(1-p.l)*8+.3)*(1+p.gr*(1-p.l));mA.makeScale(s,s,s);mA.setPosition(p.x,p.y,p.z);pMesh.setMatrixAt(n,mA);pMesh.setColorAt(n++,p.c)}
-  pMesh.count=n;pMesh.instanceMatrix.needsUpdate=true;pMesh.instanceColor.needsUpdate=true}
+  pMesh.count=n;pMesh.visible=n>0;if(n){envoie(pMesh.instanceMatrix,n);envoie(pMesh.instanceColor,n)}}
 
 // --- vie des objets
 function land(it){const d=DEF[it.t];if(d.pose)d.pose(it);const b=d.bb,r=Math.max(b.x1-b.x0,b.z1-b.z0)/2*it.s,w=waterAt(it.x,it.z);it.vq=d.block?6.5:d.spray?5.5:4.6;
@@ -107,7 +107,7 @@ function wander(it,d,dt,T){
   else{const y=topBelow(nx,it.y,nz,it);it.y+=(y-it.y)*Math.min(1,dt*12);const h=d.hop?.28:.09;it.off=Math.abs(Math.sin(T*(d.hop?6:8)*Math.sqrt(sp)+it.ph))*h}}
 function okStep(it,d,x,z){const h=hAt(x,z),w=waterAt(x,z);if(d.swim){if(w<0||w-h<(d.k==='duck'?.35:d.k==='pedal'?1:1.9))return false}else{const y=topBelow(x,it.y,z,it);if(Math.abs(y-it.y)>.85)return false;if(w>0&&y<w-(d.wet?.45:-.1)&&y<w)return false}
   for(const o of occ.size?[occ.get(okey(Math.floor(x),Math.floor(it.y*2+.6),Math.floor(z)))]:[])if(o)return false;
-  for(const o of items){const e=DEF[o.t];if(o===it||e.walk||e.swim||e.run||e.fly||e.net||e.block||e.dock||e.solid!==undefined)continue;const r=(e.foot||Math.min(e.bb.x1-e.bb.x0,e.bb.z1-e.bb.z0)*.5)+.3;if(Math.hypot(o.x-x,o.z-z)<r&&Math.hypot(o.x-it.x,o.z-it.z)>Math.hypot(o.x-x,o.z-z))return false}return true}
+  for(const o of autourDe(x,z,vT2)){const e=DEF[o.t];if(o===it||e.walk||e.swim||e.run||e.fly||e.net||e.block||e.dock||e.solid!==undefined)continue;const r=(e.foot||Math.min(e.bb.x1-e.bb.x0,e.bb.z1-e.bb.z0)*.5)+.3;if(Math.hypot(o.x-x,o.z-z)<r&&Math.hypot(o.x-it.x,o.z-it.z)>Math.hypot(o.x-x,o.z-z))return false}return true}
 
 let lampT=0;function stepLamps(dt,T){lampT-=dt;if(lampT<0||lampDirty){lampT=.5;lampDirty=false;const l=items.filter(i=>DEF[i.t].light).sort((a,b)=>Math.hypot(a.x-view.x,a.z-view.z)-Math.hypot(b.x-view.x,b.z-view.z));
     lamps.forEach((p,i)=>{const it=l[i];p.userData.k=0;if(it){const o=DEF[it.t].light,c=Math.cos(it.r),s=Math.sin(it.r);p.position.set(it.x+o[0]*c+o[2]*s,it.y+o[1]+.3,it.z-o[0]*s+o[2]*c);p.userData.k=o[3];p.userData.f=it.t==='fire'}})}

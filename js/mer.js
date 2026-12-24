@@ -73,7 +73,9 @@ const seaMat=patch(new THREE.MeshLambertMaterial({transparent:true,depthWrite:fa
   float moon=stp(.9,vn(vec2((q.x-q.y)*.5,(q.x+q.y)*2.5)-t*.3))*uNight*smoothstep(28.,6.,abs(q.x-q.y+12.+big*8.));col+=moon*1.2;
   float al=mix(.34,.8,smoothstep(0.,2.4,dp));al=mix(al,1.,smoothstep(2.4,5.2,dp));al=max(al,mousse*.93);al=max(al,ta*smoothstep(.2,2.,dp)*.93);al*=smoothstep(-.02,.1,dp+land);if(land>.5){col=${V('#4fbecb')};al=.72;mousse=0.;}
   diffuseColor=vec4(col,al);`))});
-const sea=new THREE.Mesh(seaGeo,seaMat);sea.frustumCulled=false;sea.receiveShadow=true;sea.renderOrder=2;scene.add(sea);
+// la mer est découpée en dalles qui partagent les mêmes sommets : hors champ, elles ne coûtent rien
+const sea=new THREE.Group();{const n=CX0.length-1,K=5,I=seaGeo.index.array;for(let v=0;v<K;v++)for(let u=0;u<K;u++){const i0=u*n/K|0,i1=(u+1)*n/K|0,j0=v*n/K|0,j1=(v+1)*n/K|0,ix=new Uint32Array((i1-i0)*(j1-j0)*6);let k=0;for(let j=j0;j<j1;j++){ix.set(I.subarray((i0+n*j)*6,(i1+n*j)*6),k);k+=(i1-i0)*6}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',seaGeo.attributes.position);g.setAttribute('normal',seaGeo.attributes.normal);g.setIndex(new THREE.BufferAttribute(ix,1));const x=(CX0[i0]+CX0[i1])/2,z=(CX0[j0]+CX0[j1])/2;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(x,SEA,z),Math.hypot(CX0[i1]-x,CX0[j1]-z)+14);const m=new THREE.Mesh(g,seaMat);m.receiveShadow=true;m.renderOrder=2;sea.add(m)}}scene.add(sea);
 
 const houleJS=(x,z,t)=>{let h=0;for(const w of HOULE)h+=w[3]*Math.sin(x*w[0]+z*w[1]+t*w[2]);return h};
 const coteAt=(x,z)=>{const i=Math.round(x*G),k=Math.round(z*G);return i>=0&&k>=0&&i<N&&k<N?COTE[i+N*k]:14};
