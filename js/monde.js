@@ -1,0 +1,52 @@
+// Décors et météo : l'île change de saison ou de planète, il pleut, il neige, l'orage gronde
+const cU=c=>({value:new THREE.Color(c)}),fU=()=>({value:0});
+Object.assign(U,{uGr:cU('#9ccb7c'),uGk:fU(),uSa:cU('#f3dcae'),uSk:fU(),uRo:cU('#b3a5ae'),uRk:fU(),uEa:cU('#35a5bf'),uEk:fU(),uFe:cU('#8fcb7c'),uFe2:cU('#8fcb7c'),uFk:fU(),uNei:fU()});
+const DECOR={ // herbe, sable, roche, mer, feuillage : [couleur, force]
+  ete:{n:'Été'},
+  printemps:{n:'Printemps',g:['#a8e07a',.45],f:['#ffb3d1','#c9ec8f',.6],air:['#ffd0e2','#fff0f6']},
+  automne:{n:'Automne',g:['#dcb565',.6],f:['#f2943c','#dd5638',.9],air:['#f2943c','#dd5638','#f0c24a']},
+  hiver:{n:'Hiver',nei:1,f:['#9cc4b8','#b6d4cf',.35],e:['#5f9fc4',.3]},
+  bonbon:{n:'Bonbon',g:['#ff9ec6',.92],s:['#fff3dc',.7],r:['#c08be0',.8],e:['#8fb4ff',.65],f:['#8fe8d0','#ffd1ea',.92],air:['#ffffff','#ffd1ea']},
+  mars:{n:'Planète rouge',g:['#dd7a4c',.95],s:['#eba873',.8],r:['#a34a38',.85],e:['#4fc09a',.8],f:['#9a63e0','#4fc8d0',.92]},
+  feerie:{n:'Féerique',g:['#6a8be0',.85],s:['#d2c2f5',.8],r:['#6458a8',.8],e:['#8a66e0',.65],f:['#62e8dc','#e58af5',.92],luc:1},
+  desert:{n:'Désert',g:['#ecc983',.95],s:['#f6d798',.5],r:['#d48c58',.85],e:['#3fb6b8',.4],f:['#a9b56a','#c6b25c',.6]}};
+const METEO={soleil:'Soleil',pluie:'Pluie',orage:'Orage',neige:'Neige',brume:'Brume',aurore:'Aurore boréale'};
+const Monde={d:'ete',m:'soleil',auto:false,k:{pluie:0,neige:0,brume:0,aurore:0,arc:0,omb:0},ecl:0,te:3,ta:40,nei:0};
+function setDecor(d,net){Monde.d=DECOR[d]?d:'ete';if(net){Monde.net=1;Monde.nei=DECOR[Monde.d].nei||0}pressM()}
+function setMeteo(m){if((Monde.m==='pluie'||Monde.m==='orage')&&(m==='soleil'||m==='brume'))Monde.k.arc=1.6;Monde.m=METEO[m]?m:'soleil';if(m==='aurore'&&U.uNight.value<.5){hourT=22.5;const h=$('#hour');if(h)h.value=hourT}pressM()}
+const pressM=()=>{for(const b of $$('#decors button'))b.setAttribute('aria-pressed',b.dataset.d===Monde.d);for(const b of $$('#meteos button'))b.setAttribute('aria-pressed',b.dataset.m===Monde.m)};
+const cM=new THREE.Color();
+const vers=(u,k,def,dt)=>{const f=Monde.net?1:1-Math.exp(-1.6*dt);if(def){U[u].value.lerp(cM.set(def[0]),U[k].value<.02?1:f);U[k].value+=(def[def.length-1]-U[k].value)*f}else U[k].value+=(0-U[k].value)*f};
+
+// --- ce qui tombe : des traits de pluie et des flocons, animés par la carte graphique
+const metU={uT:U.uT,uC:{value:new THREE.Vector3()},uR:{value:60},uA:{value:0},uNight:U.uNight};
+const chute=(n,seg,vit,frag,vert)=>{const p=new Float32Array(n*seg*3),e=new Float32Array(n*seg);for(let i=0;i<n;i++){const a=[Math.random(),Math.random(),Math.random()];for(let k=0;k<seg;k++){p.set(a,(i*seg+k)*3);e[i*seg+k]=k}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('e',new THREE.BufferAttribute(e,1));
+  const m=new THREE.ShaderMaterial({uniforms:metU,transparent:true,depthWrite:false,vertexShader:`attribute float e;uniform float uT,uR;uniform vec3 uC;varying float vA;void main(){vec3 p=position;p.y=fract(p.y-uT*${vit.toFixed(2)}*(.8+p.x*.4));vec3 w=vec3((p.x-.5)*2.*uR,p.y*46.,(p.z-.5)*2.*uR)+vec3(uC.x,4.,uC.z);${vert}vA=smoothstep(0.,.08,p.y)*smoothstep(1.,.9,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:`uniform float uA,uNight;varying float vA;void main(){${frag}}`});
+  const o=new(seg===2?THREE.LineSegments:THREE.Points)(g,m);o.frustumCulled=false;o.visible=false;o.renderOrder=6;scene.add(o);return o};
+const pluieM=chute(2600,2,1.15,'gl_FragColor=vec4(mix(vec3(.86,.95,1.),vec3(.55,.66,.9),uNight),vA*uA*.55);','w.y+=e*1.7;w.x+=e*.22;');
+const flocM=chute(1700,1,.085,'vec2 q=gl_PointCoord-.5;float d=dot(q,q);if(d>.25)discard;gl_FragColor=vec4(mix(vec3(1.),vec3(.7,.78,1.),uNight),vA*uA*.95);','w.x+=sin(uT*.9+p.z*40.)*1.1;w.z+=cos(uT*.7+p.x*40.)*1.1;gl_PointSize=3.+p.x*4.;');
+// --- nappes de brume
+const brumU={uT:U.uT,uA:{value:0},uF:U.uF,uNight:U.uNight},brumes=[0,1,2].map(i=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(260,260).rotateX(-HP),new THREE.ShaderMaterial({uniforms:brumU,transparent:true,depthWrite:false,vertexShader:'varying vec2 q;void main(){q=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D uF;uniform float uT,uA,uNight;varying vec2 q;void main(){float n=texture2D(uF,q/90.+vec2(uT*${(.004+i*.002).toFixed(3)},uT*.002+${i}.3)).r*.65+texture2D(uF,q/31.-vec2(uT*.006,${i}.7)).r*.35;gl_FragColor=vec4(mix(vec3(.93,.95,.98),vec3(.42,.47,.66),uNight),smoothstep(.36,.72,n)*uA*.5*smoothstep(128.,80.,length(q)));}`}));o.position.set(MID,SEA+1.4+i*2.6,MID);o.renderOrder=5;o.visible=false;scene.add(o);return o});
+// --- arc-en-ciel et aurore boréale, toujours face à la caméra
+const arcM=new THREE.Mesh(new THREE.RingGeometry(38,45,72,1,0,Math.PI),new THREE.ShaderMaterial({uniforms:{uA:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uA;varying vec3 p;void main(){float t=(length(p.xy)-38.)/7.;vec3 c=clamp(abs(fract(vec3(.78)-t*.8+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);gl_FragColor=vec4(mix(c,vec3(1.),.25),uA*.62*smoothstep(0.,.18,t)*smoothstep(1.,.82,t)*smoothstep(0.,9.,p.y));}'}));
+arcM.visible=false;arcM.renderOrder=7;scene.add(arcM);
+const aurU={uT:U.uT,uA:{value:0},uF:U.uF},aurores=[0,1,2].map(i=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(170,24,90,1),new THREE.ShaderMaterial({uniforms:aurU,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,vertexShader:`uniform float uT;varying vec2 v;void main(){v=uv;vec3 p=position;p.z+=sin(p.x*.05+uT*.25+${i}.)*8.+sin(p.x*.13-uT*.4)*3.;p.y+=sin(p.x*.04+uT*.2+${i}.7)*4.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,fragmentShader:`uniform sampler2D uF;uniform float uT,uA;varying vec2 v;void main(){float r=texture2D(uF,vec2(v.x*2.6+uT*.012+${i}.4,uT*.01)).r,s=.55+.45*sin(v.x*160.+r*30.);float a=smoothstep(.0,.12,v.y)*pow(1.-v.y,1.6)*smoothstep(.3,.7,r)*(.55+s*.45)*smoothstep(0.,.15,v.x)*smoothstep(1.,.85,v.x);vec3 c=mix(vec3(.25,1.,.62),vec3(.62,.35,1.),smoothstep(.1,.8,v.y+${(i*.12).toFixed(2)}));gl_FragColor=vec4(c*a*uA*1.15,1.);}`}));o.visible=false;o.renderOrder=7;o.frustumCulled=false;scene.add(o);return o});
+// --- éclair : un ruban brisé
+const eclG=new THREE.BufferGeometry();eclG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(16*18),3));const eclM=new THREE.Mesh(eclG,new THREE.MeshBasicMaterial({color:'#fdf6ff',side:THREE.DoubleSide,transparent:true}));eclM.frustumCulled=false;eclM.visible=false;eclM.renderOrder=8;scene.add(eclM);
+function eclair(){const x=clamp(view.x+JIT()*view.size*1.2,4,WS-5),z=clamp(view.z+JIT()*view.size*.9,4,WS-5),y0=solL(x,z),p=eclG.attributes.position.array,c=Math.cos(view.yaw),s=-Math.sin(view.yaw);let X=x+JIT()*14,Z=z+JIT()*14,Y=44;for(let i=0;i<16;i++){const t=(i+1)/16,nx=lerp(X,x,t*t)+JIT()*(1-t)*5,nz=lerp(Z,z,t*t)+JIT()*(1-t)*5,ny=lerp(44,y0,t),w=.16+.3*(1-t);p.set([X-c*w,Y,Z-s*w,X+c*w,Y,Z+s*w,nx-c*w,ny,nz-s*w,X+c*w,Y,Z+s*w,nx+c*w,ny,nz+s*w,nx-c*w,ny,nz-s*w],i*18);X=nx;Z=nz;Y=ny}eclG.attributes.position.needsUpdate=true;Monde.ecl=1;eclM.visible=true;const d=Math.hypot(x-view.x,z-view.z);setTimeout(()=>Snd.boum(.75),150+d*18);if(waterAt(x,z)>0)splash(x,y0,z,20,1.3);else{for(let i=0;i<14;i++)puff(x,y0+.3,z,i%2?'#ffe6a8':'#cfc6d8',{v:4,vy:4,g:9,s:.14,d:1.6});secoue(x,z,5,2)}}
+let gouT=0,airT=0;
+function stepMonde(dt,T){const D=DECOR[Monde.d],K=Monde.k,m=Monde.m,f=1-Math.exp(-(Monde.net?60:.9)*dt);
+  vers('uGr','uGk',D.g,dt);vers('uSa','uSk',D.s,dt);vers('uRo','uRk',D.r,dt);vers('uEa','uEk',D.e,dt);vers('uFe','uFk',D.f&&[D.f[0],D.f[2]],dt);if(D.f)U.uFe2.value.lerp(cM.set(D.f[1]),Monde.net?1:f*2>1?1:f*2);
+  const nt=m==='neige'?1:D.nei||0;Monde.nei+=clamp(nt-Monde.nei,-dt*.07,dt*(m==='neige'?.055:.12));U.uNei.value=Monde.net?nt&&D.nei?1:Monde.nei:Monde.nei;Monde.net=0;
+  if(Monde.auto&&(Monde.ta-=dt)<0){Monde.ta=45+Math.random()*60;const L=D.nei?['soleil','neige','brume','neige']:['soleil','pluie','soleil','brume','orage','pluie'];let n;do n=L[Math.random()*L.length|0];while(n===m&&n!=='soleil');setMeteo(U.uNight.value>.7&&Math.random()<.3?'aurore':n)}
+  const but={pluie:m==='pluie'?.8:m==='orage'?1:0,neige:m==='neige'?1:0,brume:m==='brume'?1:0,aurore:m==='aurore'?U.uNight.value:0,omb:m==='orage'?1:m==='pluie'?.55:m==='neige'||m==='brume'?.3:0};for(const k in but)K[k]+=(but[k]-K[k])*f;
+  if(m==='pluie'||m==='orage'?0:K.arc>0)K.arc=Math.max(0,K.arc-dt/16);
+  const cx=Bal.on?Bal.p.x:view.x,cz=Bal.on?Bal.p.z:view.z;metU.uC.value.set(cx,0,cz);metU.uR.value=Bal.on?32:Math.max(26,view.size*.95);metU.uA.value=Math.max(K.pluie,K.neige);pluieM.visible=K.pluie>.03&&K.pluie>=K.neige;flocM.visible=K.neige>.03&&K.neige>K.pluie;
+  brumU.uA.value=K.brume;for(const b of brumes)b.visible=K.brume>.02;
+  const yw=Bal.on?Math.PI:view.yaw,av=Math.min(1,K.arc*1.5)*(1-U.uNight.value);arcM.visible=av>.02&&U.uCut.value>90;if(arcM.visible){arcM.material.uniforms.uA.value=av;arcM.position.set(MID-Math.sin(yw)*26,SEA-6,MID-Math.cos(yw)*26);arcM.rotation.y=yw}
+  aurU.uA.value=K.aurore;aurores.forEach((a,i)=>{a.visible=K.aurore>.02;a.position.set(MID-Math.sin(yw)*(26+i*16),30+i*5,MID-Math.cos(yw)*(26+i*16));a.rotation.y=yw});
+  const o=K.omb*(1-U.uNight.value*.6);sun.intensity*=1-.62*o;hemi.intensity*=1-.2*o;if(o>.01){hemi.color.lerp(cM.set('#a9bdd6'),o*.5);scene.background.lerp(cM.set('#4d7f98'),o*.4)}
+  if(m==='orage'&&(Monde.te-=dt)<0){Monde.te=2.5+Math.random()*6;eclair()}if(Monde.ecl>0){Monde.ecl-=dt*3.2;const e=Math.max(0,Monde.ecl);eclM.material.opacity=Math.min(1,e*2)*(Math.random()<.8?1:.3);hemi.intensity+=e*2.6*(Math.random()<.75?1:.2);if(e<=0)eclM.visible=false}
+  if(K.pluie>.3){gouT+=dt*70*K.pluie;while(gouT>1){gouT--;const x=cx+JIT()*view.size*1.3,z=cz+JIT()*view.size*1.3;if(x>2&&z>2&&x<WS-3&&z<WS-3)puff(x,solL(x,z)+.06,z,'#d8f0f8',{v:.7,vy:1.4,g:9,s:.055,d:3.2})}}
+  if(D.air||D.luc&&U.uNight.value>.3||K.neige>9){airT+=dt*(D.luc?5:9);while(airT>1){airT--;const x=cx+JIT()*view.size*1.2,z=cz+JIT()*view.size,h=Math.max(SEA,x>0&&z>0&&x<WS&&z<WS?hAt(x,z):SEA);if(D.luc)puff(x,h+1+Math.random()*2,z,'#fff6a0',{v:.6,vy:.3,g:-.05,s:.1,d:.35,dr:.2});else puff(x,h+3+Math.random()*4,z,D.air[Math.random()*D.air.length|0],{v:.7,vy:-.2,vx:.8,g:.55,s:.1,d:.28,dr:.25})}}
+  if(Snd.ctx&&Snd.wat&&!act)Snd.wat.gain.gain.setTargetAtTime(K.pluie*.05,Snd.ctx.currentTime,.4)}

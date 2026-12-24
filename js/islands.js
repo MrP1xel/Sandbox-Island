@@ -51,13 +51,13 @@ const GEN={
     scatter(24,3,['pine','pine','rock'],(h,s)=>h>SEA+3.5&&h<24&&s<1.6,2.2);scatter(8,5,['snowpine'],(h,s)=>h>=24&&s<1.8,2.2);scatter(8,7,['palm'],(h,s)=>h>SEA+.6&&h<SEA+2.4&&s<.7,3)},
   vide(){fromHeights((x,z)=>2.4+fbm(x*.07,z*.07,2)*1.6+bump(x,z,MID,MID,17)*8.2)}
 };
-function newWorld(k){for(const it of[...items])removeItem(it,false);noHist();COVER.fill(0);U.uCut.value=99;GEN[k]()}
+function newWorld(k){for(const it of[...items])removeItem(it,false);noHist();COVER.fill(0);U.uCut.value=99;setDecor('ete',true);setMeteo('soleil');GEN[k]()}
 
 const toB64=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)},fromB64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 function rle(n,get){const o=[];let p=get(0),c=0;for(let i=0;i<n;i++){const v=get(i);if(v===p&&c<255)c++;else{o.push(c,p);p=v;c=1}}o.push(c,p);return toB64(new Uint8Array(o))}
 function unrle(s,set){const a=fromB64(s);let k=0;for(let i=0;i<a.length;i+=2)for(let c=a[i];c>0;c--)set(k++,a[i+1])}
 const R3=v=>Math.round(v*1000)/1000;
-function serialize(){return JSON.stringify({v:2,hr:R3(hourT),cam:[view.tx,view.tz,view.tyaw,view.tpitch,view.tsize].map(R3),
+function serialize(){return JSON.stringify({v:2,hr:R3(hourT),de:Monde.d,me:Monde.m,cam:[view.tx,view.tz,view.tyaw,view.tpitch,view.tsize].map(R3),
   // ordre vertical : de longues plages identiques, donc très compact
   d:rle(N*N*NY,i=>{const y=i/(N*N)|0,r=i%(N*N);return Math.round(D[di(r%N,y,r/N|0)]*60)+128}),p:rle(N*N*4,i=>PAINT[(i%(N*N))*4+(i/(N*N)|0)]),
   w:rle(N*N*2,i=>{const v=Math.max(0,Math.round(RW[i%(N*N)]*200));return i<N*N?v>>8:v&255}),
@@ -71,4 +71,4 @@ function deserialize(s){const o=JSON.parse(s);if(o.v!==1&&o.v!==2)throw 0;for(co
     for(let y=0;y<NY;y++)D[di(x,y,z)]=(mix(d,k*y)-128)/60;H[g]=topScan(x,z);for(let c=0;c<4;c++)PAINT[g*4+c]=mix(pa,k*c);
     let t=0,m=0;for(const h of[a,b,c,e])if(w[h]>0){t+=w[h];m++}RW[g]=w[a]>0&&f===1?w[a]:f!==1&&m>1?t/m:-1}
   for(const[t,x,y,z,r,sc,c,st,e]of o.i)if(ensureDef(t))addItem(mkItem({t,x,y,z,r,s:sc,c,st:!!st,...(e?{e}:{})}),false);
-  hour=hourT=o.hr;[view.tx,view.tz,view.tyaw,view.tpitch,view.tsize]=o.cam;allDirty()}
+  setDecor(o.de||'ete',true);setMeteo('soleil');Monde.k.arc=0;hour=hourT=o.hr;if(o.me)setMeteo(o.me);[view.tx,view.tz,view.tyaw,view.tpitch,view.tsize]=o.cam;allDirty()}

@@ -48,7 +48,7 @@ let patchN=0;const patch=(m,fn)=>{const cle='p'+patchN++;m.customProgramCacheKey
 const terrainMat=patch(new THREE.MeshLambertMaterial({side:THREE.DoubleSide}),s=>{
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float ao;varying vec3 vP;varying vec3 vNo;varying float vAo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vNo=normal;vAo=ao;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vP;varying vec3 vNo;varying float vAo;uniform sampler2D uH,uP,uL;uniform vec2 uWe;uniform float uT,uCut,uNight;${NOISE}`)
+varying vec3 vP;varying vec3 vNo;varying float vAo;uniform sampler2D uH,uP,uL;uniform vec2 uWe;uniform float uT,uCut,uNight,uGk,uSk,uRk,uNei;uniform vec3 uGr,uSa,uRo;${NOISE}`)
   .replace('#include <color_fragment>',`
   if(vP.y>uCut)discard;
   vec3 nn=normalize(vNo);vec2 q=vP.xz;float n=fb(q*.23),n2=fb(q*.9+20.),fine=vn(q*5.);
@@ -60,9 +60,10 @@ varying vec3 vP;varying vec3 vNo;varying float vAo;uniform sampler2D uH,uP,uL;un
   sand=mix(sand,sand*${V('#e2d3c8')},1.-stp(${(SEA+.32).toFixed(2)},vP.y+(n2-.5)*.25));
   vec3 grass=mix(${V('#9ccb7c')},${V('#8abf72')},stp(.5,n));grass=mix(grass,${V('#b4d987')},stp(.63,n2)*.75);grass=mix(grass,${V('#7cb46c')},stp(.72,vn(q*2.7+9.))*.35);
   grass=mix(grass,${V('#79ad7c')},smoothstep(17.,25.,vP.y)*.7);
+  grass=mix(grass,uGr*dot(grass,vec3(.7,.9,.4)),uGk);sand=mix(sand,uSa*dot(sand,vec3(.45,.55,.3)),uSk);
   float st=vP.y*1.05+n*2.2+n2*.8;vec3 rock=mix(${V('#b3a5ae')},${V('#a39aa9')},stp(.5,fract(st*.5)));rock=mix(rock,${V('#c6b7b6')},stp(.8,fract(st*.5+.3)));
   rock*=1.-.16*stp(.93,fract(st));rock=mix(rock,${V('#93a585')},stp(.66,n2+nn.y*.22)*.55);
-  vec3 cf=mix(${V('#c9b39c')},${V('#b9a391')},stp(.5,n2));
+  rock=mix(rock,uRo*dot(rock,vec3(.8,1.,.8)),uRk);vec3 cf=mix(${V('#c9b39c')},${V('#b9a391')},stp(.5,n2));
   vec3 snow=mix(${V('#fbfaff')},${V('#e6ebfa')},stp(.56,n2));
   vec3 path=mix(${V('#dcbc8e')},${V('#cda878')},stp(.55,n2));path=mix(path,${V('#ead2a8')},stp(.78,fine)*.7);
   float isSand=1.-stp(${(SEA+1.75).toFixed(2)},hh);
@@ -71,7 +72,8 @@ varying vec3 vP;varying vec3 vNo;varying float vAo;uniform sampler2D uH,uP,uL;un
   if(vP.y>${(SEA-1).toFixed(1)}){col=mix(col,grass,1.-stp(.22,pt.a+jit*.2));}
   float sn=stp(26.5,hh+nn.y);col=mix(col,snow,sn);
   col=mix(col,sand,stp(.5,pt.r+jit*.5)*(1.-sn));col=mix(col,path,stp(.5,pt.g+jit*.5));col=mix(col,snow,stp(.5,pt.b+jit*.5));
-  float steep=1.-stp(.66,nn.y+(n2-.5)*.22);steep*=1.-stp(.5,pt.b+jit*.5)*stp(.36,nn.y+(n2-.5)*.2);float under=1.-smoothstep(${(SEA-1.4).toFixed(1)},${(SEA-.2).toFixed(1)},vP.y);
+  float wn=smoothstep(.0,.14,uNei*1.2-(n2*.7+fine*.25))*smoothstep(${(SEA+.15).toFixed(2)},${(SEA+.7).toFixed(2)},vP.y+(n2-.5)*.4);col=mix(col,snow,wn);
+  float steep=1.-stp(.66,nn.y+(n2-.5)*.22);steep*=1.-max(wn*.8,stp(.5,pt.b+jit*.5))*stp(.36,nn.y+(n2-.5)*.2);float under=1.-smoothstep(${(SEA-1.4).toFixed(1)},${(SEA-.2).toFixed(1)},vP.y);
   col=mix(col,rock,max(steep,stp(.76,pt.a+jit*.2)));col=mix(col,mix(rock,cf,stp(.72,nn.y)),cave);
   float ca=abs(sin(q.x*1.1+uT*.7+n2*5.)+sin(q.y*1.3-uT*.6+n*6.));col+=.16*under*(1.-smoothstep(.0,.35,ca))*(1.-uNight*.8);
   float mou=max(1.-smoothstep(${(SEA+.12).toFixed(2)},${(SEA+.5).toFixed(2)},vP.y+(n2-.5)*.3),uWe.y*(1.-smoothstep(uWe.x-1.5,uWe.x,vP.y+(n-.5)*2.)));col*=mix(vec3(1.),vec3(.8,.8,.84),mou*(1.-under));
@@ -111,18 +113,18 @@ const PENTE=`attribute vec4 iPente;float penteH(vec2 p){p=clamp(p,-1.,1.);vec4 k
 const faitMat=voie=>patch(new THREE.MeshLambertMaterial({vertexColors:true}),s=>{
   if(voie)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+PENTE).replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
   {vec2 q=clamp(position.xz,-.95,.95);float h0=penteH(q);objectNormal=normalize(objectNormal-vec3(penteH(q+vec2(.05,0.))-h0,0.,penteH(q+vec2(0.,.05))-h0)*20.*objectNormal.y);}`);
-  s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nattribute vec3 fx;attribute vec3 iTint;uniform float uT;uniform sampler2D uP;varying float vNe;varying float vG;varying float vWy;varying vec3 vTi;`)
+  s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nattribute vec3 fx;attribute vec3 iTint;uniform float uT,uNei;uniform sampler2D uP;varying float vNe;varying vec2 vFo;varying float vG;varying float vWy;varying vec3 vTi;`)
   .replace('#include <begin_vertex>',`#include <begin_vertex>
-  ${voie?'transformed.y+=penteH(position.xz);':''}vNe=0.;vG=fx.y;vTi=mix(vec3(1.),iTint,fx.x);
+  ${voie?'transformed.y+=penteH(position.xz);':''}vNe=0.;vFo=vec2(step(.05,fx.z)*(1.-fx.x*.6),0.);vG=fx.y;vTi=mix(vec3(1.),iTint,fx.x);
   #ifdef USE_INSTANCING
   float phs=instanceMatrix[3].x*.35+instanceMatrix[3].z*.27;vec4 wq=instanceMatrix*vec4(transformed,1.);vWy=wq.y;
-  ${voie?'':`float ng=max(texture2D(uP,(instanceMatrix[3].xz*${G}.+.5)/${N}.).b,smoothstep(25.5,27.,instanceMatrix[3].y));vNe=smoothstep(.4,.7,ng)*smoothstep(.45,.8,normal.y)*step(fx.y,.5);`}
+  ${voie?'':`vFo.y=fract(sin(phs*7.31)*43.7);float ng=max(max(texture2D(uP,(instanceMatrix[3].xz*${G}.+.5)/${N}.).b,smoothstep(25.5,27.,instanceMatrix[3].y)),smoothstep(.15,.75,uNei));vNe=smoothstep(.4,.7,ng)*smoothstep(.45,.8,normal.y)*step(fx.y,.5);`}
   #else
   float phs=0.;vWy=transformed.y;
   #endif
   transformed.x+=fx.z*(sin(uT*1.5+phs+position.y*.5)*.07+sin(uT*3.7+phs*3.+position.z)*.02);transformed.z+=fx.z*cos(uT*1.2+phs+position.y*.4)*.05;`);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vG;varying float vWy;varying float vNe;varying vec3 vTi;uniform float uNight,uCut;')
-  .replace('#include <color_fragment>','if(vWy>uCut+.05)discard;\n#include <color_fragment>\ndiffuseColor.rgb*=vTi;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,1.),smoothstep(.35,.6,vNe));')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vG;varying float vWy;varying float vNe;varying vec2 vFo;varying vec3 vTi;uniform float uNight,uCut,uFk;uniform vec3 uFe,uFe2;')
+  .replace('#include <color_fragment>','if(vWy>uCut+.05)discard;\n#include <color_fragment>\ndiffuseColor.rgb*=vTi;{float ve=vFo.x*smoothstep(.0,.1,diffuseColor.g-max(diffuseColor.r*.96,diffuseColor.b))*uFk;diffuseColor.rgb=mix(diffuseColor.rgb,mix(uFe,uFe2,vFo.y)*min(1.25,dot(diffuseColor.rgb,vec3(.7,1.15,.5))+.12),ve);}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,1.),smoothstep(.35,.6,vNe));')
   .replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,mix(diffuseColor.rgb*1.35,vec3(1.,.74,.36)*1.15,uNight*step(.95,vG)*step(vG,1.45)*.85),vG*max(uNight,step(1.5,vG)*.8));\n#include <opaque_fragment>')});
 const itemMat=faitMat(false),voieMat=faitMat(true);
 

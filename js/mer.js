@@ -41,7 +41,7 @@ const REFLET=s=>s.replace('#include <normal_fragment_begin>','#include <normal_f
   vec3 hv=normalize(uSl+uV);hv=normalize(vec3(hv.x*.42,hv.y,hv.z*.42));float sp0=max(dot(nW,hv),0.);float ecl=(pow(sp0,420.)*1.5+pow(sp0,70.)*.13)*(1.-mousse);
   float fr=pow(1.-max(dot(nW,uV),0.),3.);outgoingLight=mix(outgoingLight,uCi,clamp(fr*1.15,0.,.55)*(1.-mousse));outgoingLight+=uSc*ecl*(.35+.65*getShadowMaskW);
   #include <opaque_fragment>`);
-const TETE=`uniform sampler2D uH;uniform float uT,uCut,uNight;uniform vec3 uV,uSl,uSc,uCi;${NOISE}${MER}\n#define getShadowMaskW 1.\n`;
+const TETE=`uniform sampler2D uH;uniform float uT,uCut,uNight;uniform vec3 uV,uSl,uSc,uCi,uEa;uniform float uEk;${NOISE}${MER}\n#define getShadowMaskW 1.\n`;
 const seaMat=patch(new THREE.MeshLambertMaterial({transparent:true,depthWrite:false}),s=>{
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nvarying vec3 vP;varying vec3 vM;uniform float uT;${MER}`).replace('#include <begin_vertex>',`
   vec2 q=position.xz;float s=dCote(q),far=sFar(q),near=smoothstep(70.,20.,far);float ph=phi(q,s),se=serie(q);
@@ -58,7 +58,7 @@ const seaMat=patch(new THREE.MeshLambertMaterial({transparent:true,depthWrite:fa
   vec2 pe=pente(q)*3.2*smoothstep(1.,12.,s)+gr*.4*calme;vec3 nW=normalize(vec3(-pe.x,1.,-pe.y));
   float big=fb(q*.045+t*.006);float prof=dp+(big-.5)*2.6*smoothstep(1.5,5.,dp);
   vec3 col=mix(${V('#a5e6d6')},${V('#5ccbd0')},smoothstep(.0,2.2,prof));col=mix(col,${V('#35a5bf')},smoothstep(1.8,5.,prof));col=mix(col,${V('#2a87ab')},smoothstep(4.6,8.,prof));col=mix(col,${V('#2a83a6')},smoothstep(60.,150.,length(q-${MID}.)));
-  float cre=houle(q)*3.2+a.z*.35+b.z*.25;col*=1.+.1*cre*calme;col=mix(col,${V('#7fdcd6')},clamp(vM.z,0.,1.)*.5);
+  col=mix(col,uEa*dot(col,vec3(.6,.9,.7)),uEk);  float cre=houle(q)*3.2+a.z*.35+b.z*.25;col*=1.+.1*cre*calme;col=mix(col,${V('#7fdcd6')},clamp(vM.z,0.,1.)*.5);
   // dentelle d'écume
   vec2 dq=q+gr*.55;float n1=texture2D(uW,dq/6.1+vec2(t*.013,-t*.01)).z,n2=texture2D(uW,dq/3.3-vec2(t*.012,t*.016)).z;float den=1.-min(abs(n1),abs(n2)*1.1)*3.2;float gros=vn(dq*2.6);den=clamp(den*.72+gros*.3,0.,1.);
   float env=smoothstep(11.,4.5,s)*smoothstep(-.2,.8,s)*se;
@@ -94,7 +94,7 @@ float fil(vec2 p,vec2 d){return (tz(p)*1.4+tz(p+d)+tz(p-d)+tz(p+d*2.)*.7+tz(p-d*
   vec2 dl=dir*mix(.035,.075,ch);float fa=mix(fil((q-o1)/3.6,dl),fil((q-o2)/3.6,dl),m),fb1=mix(fil((q-o1)/1.7,dl*1.6),fil((q-o2)/1.7,dl*1.6),m);float fi=fa*.65+fb1*.5;
   vec2 pe=(a.xy*.2+b.yx*.12)*(.45+vit*.5)+dir*fi*.45;vec3 nW=normalize(vec3(-pe.x,1.,-pe.y));
   vec3 col=mix(${V('#a2e2d6')},${V('#58c3cc')},smoothstep(.0,.9,dp));col=mix(col,${V('#3aa3bb')},smoothstep(.7,2.2,dp));
-  col*=1.+fi*.62*clamp(vit*1.4,.3,1.);col=mix(col,vec3(.9,.98,.97),smoothstep(.3,.62,fi+b.z*.18)*smoothstep(.1,.4,vit)*.55);col=mix(col,${V('#dff6f3')},ch*.5);
+  col=mix(col,uEa*dot(col,vec3(.6,.9,.7)),uEk);  col*=1.+fi*.62*clamp(vit*1.4,.3,1.);col=mix(col,vec3(.9,.98,.97),smoothstep(.3,.62,fi+b.z*.18)*smoothstep(.1,.4,vit)*.55);col=mix(col,${V('#dff6f3')},ch*.5);
   float raf=smoothstep(.55,1.3,vit)*.5+ch*.42;float bouil=fi*1.1+b.z*.35;
   float mousse=smoothstep(.62-raf,.86-raf*.8,bouil)*smoothstep(.12,.5,vit);
   float bo=(1.-smoothstep(.02,.2+.12*b.z,dp))*(.35+.5*clamp(vit,0.,1.));mousse=clamp(max(mousse,bo),0.,1.);
