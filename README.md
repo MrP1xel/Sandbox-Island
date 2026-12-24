@@ -18,13 +18,17 @@ python3 -m http.server 8000
 
 Puis ouvre <http://localhost:8000>.
 
-Pour tout voir d'un coup, clique sur « Nouvelle île » en haut à droite et choisis **Petit bourg**.
+Pour tout voir d'un coup, clique sur « Nouvelle île » en haut à droite et choisis **Petit bourg** ou **Île des loisirs**. **Île surprise** en tire une nouvelle au hasard à chaque clic.
 
 ## Ce qu'on peut faire
 
-- **Façonner le terrain** avec 12 outils : montagnes, plages, rivières qui coulent vers la mer, grottes creusées dans la roche.
-- **Construire** avec 405 éléments, dont 135 briques, en 18 couleurs. Beaucoup de bâtiments peuvent gagner des étages.
+- **Façonner le terrain** avec 13 outils : montagnes, plages, neige, rivières qui coulent vers la mer, grottes creusées dans la roche.
+- **Construire** avec plus de 500 éléments, dont 135 briques, en 18 couleurs. Beaucoup de bâtiments peuvent gagner des étages.
+- **Aménager une station de ski**, un parc d'attractions, des digues, des barrages et des éoliennes.
+- **Poser des merveilles** : pyramide, château féerique, dragon, île volante, fusée, pont arc-en-ciel.
 - **Faire vivre l'île** : les trains suivent leurs rails et s'arrêtent en gare, les voitures roulent sur les routes, les avions attendent leur tour pour décoller, les animaux se promènent.
+- **Se balader** dans l'île à pied, ou à bord d'un train, d'un manège, d'un bateau ou d'un animal.
+- **Changer de décor et de météo** : quatre saisons, bonbon, planète rouge, féerique, désert ; pluie, orage, neige, brume, aurore boréale.
 - **Changer l'ambiance** : heure du jour, fenêtres allumées la nuit, sons et boîte à musique.
 - **Déclencher une catastrophe** : tsunami, volcan, météorite ou séisme. Un seul Ctrl+Z remet tout en place.
 
@@ -36,6 +40,12 @@ Pour tout voir d'un coup, clique sur « Nouvelle île » en haut à droite et ch
 | La nuit, les fenêtres s'allument | La vue en coupe montre l'intérieur des grottes |
 | ![Éruption volcanique](docs/captures/volcan.jpg) | ![Tsunami sur le Petit bourg](docs/captures/tsunami.jpg) |
 | La lave descend jusqu'à la mer | Un tsunami atteint la côte |
+| ![L'île des loisirs](docs/captures/ile-des-loisirs.jpg) | ![La station de ski](docs/captures/ski.jpg) |
+| L'île des loisirs : parc, ski et éoliennes | La station de ski et ses remontées |
+| ![Les merveilles](docs/captures/merveilles.jpg) | ![Une île en décor féerique](docs/captures/decor-feerique.jpg) |
+| Quelques merveilles | Une île surprise en décor féerique |
+| ![Balade en télécabine](docs/captures/balade.jpg) | |
+| Balade à bord d'une télécabine | |
 
 ## Commandes principales
 
@@ -45,7 +55,8 @@ Pour tout voir d'un coup, clique sur « Nouvelle île » en haut à droite et ch
 | Clic droit | Tourner la vue |
 | Molette | Zoomer |
 | ZQSD ou flèches | Se déplacer |
-| R | Tourner l'objet |
+| R | Tourner l'objet, ou changer le sens d'un virage |
+| B | Se balader |
 | Ctrl+Z, Ctrl+Y | Annuler, rétablir |
 
 La liste complète est dans le [manuel](docs/MANUEL.md).

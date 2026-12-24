@@ -2,10 +2,12 @@
 
 ## Les îles de départ
 
-Le bouton « Nouvelle île » en propose six. L'île en cours est alors remplacée, sans retour possible.
+Le bouton « Mes îles » en propose huit. L'île en cours est alors remplacée : garde-la d'abord dans un des quatre emplacements si tu y tiens.
 
 | Île | Contenu |
 |---|---|
+| Île surprise | Tirée au hasard : relief, décor, village, créatures |
+| Île des loisirs | Une station de ski, un parc d'attractions, des éoliennes, déjà en marche |
 | Petit bourg | Un village, un train et un aérodrome déjà en marche |
 | Océan vide | Un banc de sable, tout est à faire |
 | Île déserte | Une montagne, une rivière, une grotte |
@@ -31,6 +33,7 @@ Le bouton « Nouvelle île » en propose six. L'île en cours est alors remplac�
 | F | Étages : clic pour ajouter, Maj + clic pour retirer |
 | Page ↑ et Page ↓ | Choisir les étages ou les wagons avant de poser |
 | + et − | Taille du pinceau |
+| B | Se balader |
 | C | Vue en coupe |
 | H | Masquer l'interface |
 | Ctrl+Z, Ctrl+Y | Annuler, rétablir |
@@ -51,6 +54,7 @@ Le bouton « Nouvelle île » en propose six. L'île en cours est alors remplac�
 | Plage | Étale du sable, même au large |
 | Rivière | Trace du haut vers la mer : l'eau suit la pente et fait des cascades |
 | Grotte | Clique sur un flanc de montagne, puis glisse pour prolonger le tunnel |
+| Enneiger | Dépose de la neige, même en basse altitude ; Maj pour la faire fondre |
 | Lisser | Adoucit les reliefs |
 | Aplanir | Met le sol au niveau du point cliqué |
 | Peindre | Herbe, sable, sentier, roche, neige, ou retour au naturel |
@@ -71,13 +75,17 @@ La **vue en coupe** (C) tranche l'île à la hauteur choisie, pour aménager l'i
 | Nature | 24 |
 | Maisons | 19 |
 | Ville | 28 |
-| Rues | 40 |
+| Rues | 38 |
 | Plage | 18 |
 | Port | 40 |
 | Trains | 28 |
-| Aérodrome | 28 |
-| Déco | 28 |
-| Animaux | 17 |
+| Aérodrome | 27 |
+| Ski | 36 |
+| Parc | 39 |
+| Énergie | 18 |
+| Merveilles | 35 |
+| Déco | 27 |
+| Animaux | 19 |
 
 Le champ « Chercher » trouve un élément par son nom, et « Tout voir » agrandit le catalogue.
 
@@ -87,11 +95,40 @@ Le champ « Chercher » trouve un élément par son nom, et « Tout voir » agra
 
 ### Rails et routes
 
-- Glisse pour tracer, ou clique morceau par morceau. L'**aimant** prolonge la voie et referme les boucles ; un bouton permet de le couper.
+- Glisse pour tracer, ou clique point après point : le tracé s'affiche avant d'être posé. **R** change le sens du virage. **Échap**, le clic droit ou « Terminer la ligne » arrêtent le tracé.
+- Les virages, les carrefours et les passages à niveau se forment tout seuls quand deux voies se touchent ou se croisent.
+- L'**aimant** prolonge la voie et referme les boucles ; un bouton permet de le couper.
 - La voie suit la pente, passe en pont au-dessus de l'eau et perce un tunnel dans la montagne.
-- Pose un aiguillage ou un croisement sur un rail existant pour le transformer.
 - Approche un train d'une voie, ou une voiture d'une route : il s'y place et démarre tout seul.
 - Les trains s'arrêtent en gare et font demi-tour au bout de la voie.
+
+### Éléments tendus entre deux points
+
+Télésiège, télécabine, téléski, téléphérique, digue, ligne électrique, pont suspendu, tyrolienne, muraille, guirlandes, pont arc-en-ciel : clique au départ puis à l'arrivée, ou glisse de l'un à l'autre. Les pylônes, câbles et piliers se placent seuls.
+
+### Station de ski
+
+![Station de ski](captures/ski.jpg)
+
+Enneige un versant avec l'outil Enneiger, puis tends une remontée du bas vers le haut. Les canons à neige blanchissent le sol autour d'eux. Il y a aussi des chalets, un chalet-restaurant, des boutiques, un hôtel, une patinoire et des chasse-neige.
+
+### Énergie, digues et barrages
+
+- **Barrage :** pose-le en travers d'une rivière. Un lac se remplit derrière lui. Si la vallée est trop ouverte, l'eau passe à côté.
+- **Digue :** elle abrite ce qui est derrière elle pendant un tsunami, tant que la vague n'est pas trop forte.
+- Les éoliennes se posent sur terre ou en mer. Il y a aussi du solaire, de la géothermie et des lignes électriques.
+
+### Parc d'attractions
+
+![Île des loisirs](captures/ile-des-loisirs.jpg)
+
+Montagnes russes, grande roue, chaises volantes, bateau pirate, autos tamponneuses, maison hantée : les manèges tournent dès qu'ils sont posés. L'hôtel et les parkings vont avec.
+
+### Merveilles
+
+![Merveilles](captures/merveilles.jpg)
+
+Monuments, créatures et engins fantastiques. Le dragon vole autour de son nid, la fusée décolle puis revient, le geyser jaillit régulièrement.
 
 ### Aérodrome
 
@@ -99,9 +136,23 @@ Le champ « Chercher » trouve un élément par son nom, et « Tout voir » agra
 - Gare un avion près d'une piste, ou au bout : il attend son tour et décolle. Un seul avion utilise la piste à la fois.
 - Les hélicoptères partent de partout.
 
+## Se balader
+
+![Balade](captures/balade.jpg)
+
+Appuie sur « Balade » (B), puis clique sur un train, une voiture, un manège, une nacelle, un bateau ou un animal pour monter à bord, ou sur le sol pour marcher.
+
+| Commande | Action |
+|---|---|
+| Glisser | Regarder autour |
+| ZQSD ou flèches | Marcher ; Maj pour courir |
+| Rond à l'écran (tactile) | Marcher |
+| V | Vue de l'intérieur ou de l'extérieur |
+| Échap | Revenir |
+
 ## Ambiance
 
-Le bouton en forme de soleil règle l'heure, le passage du temps, les sons et la boîte à musique.
+Le bouton en forme de soleil change le **décor** (été, printemps, automne, hiver, bonbon, planète rouge, féerique, désert) et la **météo** (soleil, pluie, orage, neige, brume, aurore boréale, ou changeante). Le décor ne modifie que les couleurs : tu peux en changer autant que tu veux. Il règle aussi l'heure, le passage du temps, les sons et la boîte à musique.
 
 ![La nuit](captures/nuit.jpg)
 
@@ -122,4 +173,6 @@ Ctrl+Z annule une catastrophe entière. Avec « Tout réparer après », l'île 
 
 ## Sauvegarde
 
-L'île est gardée automatiquement dans le navigateur, une seule à la fois. Elle ne passe pas d'un navigateur ou d'un appareil à l'autre, et effacer les données du site la supprime.
+L'île en cours est gardée automatiquement dans le navigateur. Le panneau « Mes îles » offre quatre emplacements de plus, chacun avec son image.
+
+Effacer les données du site supprime les îles. Pour en garder une ailleurs ou la passer à quelqu'un, clique sur « Exporter » : le fichier obtenu se rouvre avec « Importer ».

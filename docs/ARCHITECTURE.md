@@ -19,11 +19,20 @@ Tous les fichiers partagent la même portée globale : **l'ordre de chargement c
 | `briques.js` | Briques supplémentaires |
 | `ville.js` | Étages, bâtiments de ville, rues et plage |
 | `transports.js` | Modèles des rails, trains, voitures, bateaux et avions |
+| `ski.js` | Neige, remontées et station de ski |
+| `energie.js` | Digues, barrages et lacs, éoliennes, lignes électriques |
+| `parc.js` | Manèges, montagnes russes, hôtel et parkings |
+| `monde.js` | Décors (`DECOR`) et météo (`METEO`) |
+| `balade.js` | Promenade à pied ou à bord (`Bal`) |
+| `merveilles.js` | Monuments et créatures fantastiques |
 | `items.js` | Objets posés : instances, ressorts, animaux, particules |
+| `rendu.js` | Tri de ce qui est dessiné, modèles allégés, voisinage des objets |
+| `anime.js` | Pièces animées attachées à un objet, éléments tendus entre deux points |
 | `sound.js` | Sons synthétisés (`Snd`) |
 | `hand.js` | La main géante (`Hand`) |
 | `islands.js` | Îles de départ (`GEN`), `serialize()` et `deserialize()` |
 | `reseau.js` | Raccord des voies, circulation des trains, voitures et avions, aimant |
+| `iles.js` | Île surprise, carnet d'îles, export et import |
 | `cata.js` | Catastrophes naturelles |
 | `main.js` | Outils, caméra, interface, historique, sauvegarde et boucle principale |
 
@@ -71,6 +80,9 @@ Quelques options :
 | `float` | Flotte sur l'eau |
 | `walk`, `swim`, `fly` | Se promène, nage, vole |
 | `run` | Circule sur une voie (`'rail'` par exemple) |
+| `sats: it => [[type, {c}]]` | Pièces animées attachées à l'objet, listées dans `it.sat` |
+| `anim(it, T, dt)` | Appelée à chaque image ; `satP(it, s, x, y, z, r)` place une pièce dans le repère de l'objet |
+| `tend(it, L)` | Élément tendu entre deux points ; `it.e` contient l'arrivée |
 
 ## Annulation
 
@@ -78,8 +90,17 @@ Chaque action est encadrée par `begin()` et `commit()`. L'entrée d'historique 
 
 ## Sauvegarde
 
-`serialize()` produit un texte JSON (version 2) avec l'heure, la caméra, le terrain compressé et la liste des objets. Il est écrit dans `localStorage`, sous la clé `petite-ile-1` (à garder telle quelle : la changer ferait perdre les îles déjà sauvegardées), environ 1,5 seconde après une modification. `deserialize()` lit aussi la version 1, dont la grille était deux fois plus large.
+`serialize()` produit un texte JSON (version 2) avec l'heure, le décor, la météo, la caméra, le terrain compressé et la liste des objets. Il est écrit dans `localStorage`, sous la clé `petite-ile-1` (à garder telle quelle : la changer ferait perdre les îles déjà sauvegardées), environ 1,5 seconde après une modification. `deserialize()` lit aussi la version 1, dont la grille était deux fois plus large.
 
 ## Fluidité
+
+Avant chaque image, `prepRendu()` choisit ce qui part vers la carte graphique :
+
+- Chaque groupe d'objets garde toutes ses matrices en mémoire (`M`, `C`, `E`). Seules les instances proches du champ de vision sont copiées dans les tampons dessinés, et seulement si quelque chose a changé. **Écrire une matrice passe donc par `writeM()`, jamais par `setMatrixAt()`.** Pour la relire, utilise `matP()`.
+- De loin, un modèle allégé remplace l'original. Il est fabriqué par la même fonction, avec `new Bld(true)` : arêtes vives et moins de facettes. Cette fonction doit donc donner le même résultat à chaque appel.
+- Les pièces d'un modèle sont rangées de la plus grande à la plus petite. Celles qui feraient moins d'un pixel ne sont pas dessinées, et les ombres ignorent les plus petites.
+- L'herbe et la mer sont découpées en carrés ; ceux qui sont hors champ sont ignorés.
+
+Côté calcul, `autourDe()` range les objets fixes par cases de 10 unités : un animal n'examine que ses voisins.
 
 La boucle `frame()` mesure la durée des images. Si le jeu ralentit, il baisse la finesse d'affichage, et la rétablit si cela n'aide pas. Les ombres ne sont pas recalculées à chaque image.
